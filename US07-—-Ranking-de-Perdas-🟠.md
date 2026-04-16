@@ -450,16 +450,7 @@ A busca deve:
 
 ---
 
-## 20. Riscos Técnicos Conhecidos
-
-- inconsistência entre metas regulatórias e indicadores observados pode afetar o status
-- agregação temporal incorreta pode distorcer DEC e FEC
-- ausência de metas pode comprometer classificação visual
-- a aba Perdas pode exigir refinamento adicional quando houver regra mais formal de ranking
-
----
-
-## 21. Evolução Futura
+## 20. Evolução Futura
 
 - ranking específico de perdas
 - score composto DEC + FEC
@@ -470,8 +461,17 @@ A busca deve:
 
 ---
 
-## 22. Observações Técnicas Finais
+## 21. Observações Técnicas Finais
 
 A tela apresentada define uma funcionalidade mais ampla do que um ranking isolado. Por isso, esta história foi evoluída para refletir o comportamento real do dashboard, incluindo abas, cards, gráficos, tabela, filtros, exportação e regras de classificação visual.
 
 Essa abordagem deixa a história mais aderente ao artefato de UI e mais útil para backend, frontend e validação funcional.
+
+---
+
+## 22. Riscos Técnicos Conhecidos
+
+- inconsistência entre metas regulatórias e indicadores observados pode afetar o status
+- agregação temporal incorreta pode distorcer DEC e FEC
+- ausência de metas pode comprometer classificação visual
+- a aba Perdas pode exigir refinamento adicional quando houver regra mais formal de ranking
