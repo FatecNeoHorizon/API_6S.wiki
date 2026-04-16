@@ -1,5 +1,3 @@
-# US01 — Estrutura da Rede Elétrica
-
 ## User Story
 As a data analyst, I want to access structural reports of distribution networks, to identify geographic, electrical and structural characteristics of the monitored infrastructure.
 
