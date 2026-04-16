@@ -113,79 +113,79 @@ Esta versão não contempla:
 
 ## 7. Definição Técnica do Cálculo
 
-## 7.1 Unidade de análise
+### 7.1 Unidade de análise
 A unidade principal da tabela de ranking será:
 
 - `distribuidora`
 
-## 7.2 Métricas da aba DEC/FEC
+### 7.2 Métricas da aba DEC/FEC
 - `dec_apurado`
 - `fec_apurado`
 - `meta_dec`
 - `meta_fec`
 
-## 7.3 Métricas da aba Perdas
+### 7.3 Métricas da aba Perdas
 - `perdas_tecnicas`
 - `perdas_nao_tecnicas`
 - `perdas_totais`
 - metas correspondentes, quando disponíveis
 
-## 7.4 Cálculo dos cards nacionais da aba DEC/FEC
+### 7.4 Cálculo dos cards nacionais da aba DEC/FEC
 
-### DEC médio nacional
+#### DEC médio nacional
 ```text
 DEC_MEDIO_NACIONAL = AVG(dec_apurado)
 ```
 
-### FEC médio nacional
+#### FEC médio nacional
 ```text
 FEC_MEDIO_NACIONAL = AVG(fec_apurado)
 ```
 
-### Distribuidoras conformes
+#### Distribuidoras conformes
 ```text
 DISTRIBUIDORAS_CONFORMES = COUNT(distribuidora WHERE status = "conforme")
 ```
 
-### Alertas ativos
+#### Alertas ativos
 ```text
 ALERTAS_ATIVOS = COUNT(distribuidora WHERE status IN ("alerta", "critico"))
 ```
 
-## 7.5 Cálculo dos cards da aba Perdas
+### 7.5 Cálculo dos cards da aba Perdas
 
-### Perdas Técnicas
+#### Perdas Técnicas
 ```text
 PERDAS_TECNICAS = AVG(perdas_tecnicas)
 ```
 
-### Perdas Não Técnicas
+#### Perdas Não Técnicas
 ```text
 PERDAS_NAO_TECNICAS = AVG(perdas_nao_tecnicas)
 ```
 
-### Perdas Totais
+#### Perdas Totais
 ```text
 PERDAS_TOTAIS = AVG(perdas_totais)
 ```
 
-## 7.6 Regra de classificação visual
+### 7.6 Regra de classificação visual
 A classificação deve ser baseada na razão entre valor observado e meta.
 
-### Fórmulas
+#### Fórmulas
 ```text
 PERCENTUAL_DEC = dec_apurado / meta_dec
 PERCENTUAL_FEC = fec_apurado / meta_fec
 ```
 
-### Faixas
+#### Faixas
 ```text
 SE percentual <= 0.50 → Conforme
 SE percentual > 0.50 E percentual <= 1.00 → Alerta
 SE percentual > 1.00 → Crítico
 ```
 
-### Regra do status final da distribuidora
+#### Regra do status final da distribuidora
 Se a tabela exibir apenas um campo `status`, o sistema deve usar o pior status entre DEC e FEC.
 
 Exemplo:
@@ -193,7 +193,7 @@ Exemplo:
 status_final = pior(status_dec, status_fec)
 ```
 
-## 7.7 Ordenação do ranking
+### 7.7 Ordenação do ranking
 A tabela deve suportar ordenação por coluna.
 
 Ordenação padrão inicial:
@@ -441,16 +441,7 @@ A busca deve:
 
 ---
 
-## 19. Referência de Artefatos
-
-| Artefato | Tipo | Descrição | Link | Status |
-|---|---|---|---|---|
-| Tela DEC/FEC Indicators | UI | Referência visual da tela de indicadores DEC/FEC | [UI-DESIGN.md#5-decfec-indicators](https://github.com/FatecNeoHorizon/API_6S/blob/main/docs/UI-DESIGN.md#5-decfec-indicators) | Referência validada |
-| Tela Perdas | UI | Referência visual da aba de perdas da mesma tela | [UI-DESIGN.md#5-decfec-indicators](https://github.com/FatecNeoHorizon/API_6S/blob/main/docs/UI-DESIGN.md#5-decfec-indicators) | Referência validada |
-
----
-
-## 20. Evolução Futura
+## 19. Evolução Futura
 
 - ranking específico de perdas
 - score composto DEC + FEC
@@ -461,7 +452,7 @@ A busca deve:
 
 ---
 
-## 21. Observações Técnicas Finais
+## 20. Observações Técnicas Finais
 
 A tela apresentada define uma funcionalidade mais ampla do que um ranking isolado. Por isso, esta história foi evoluída para refletir o comportamento real do dashboard, incluindo abas, cards, gráficos, tabela, filtros, exportação e regras de classificação visual.
 
@@ -469,9 +460,18 @@ Essa abordagem deixa a história mais aderente ao artefato de UI e mais útil pa
 
 ---
 
-## 22. Riscos Técnicos Conhecidos
+## 21. Riscos Técnicos Conhecidos
 
 - inconsistência entre metas regulatórias e indicadores observados pode afetar o status
 - agregação temporal incorreta pode distorcer DEC e FEC
 - ausência de metas pode comprometer classificação visual
 - a aba Perdas pode exigir refinamento adicional quando houver regra mais formal de ranking
+
+---
+
+## 22. Referência de Artefatos
+
+| Artefato | Tipo | Descrição | Link | Status |
+|---|---|---|---|---|
+| Tela DEC/FEC Indicators | UI | Referência visual da tela de indicadores DEC/FEC | [UI-DESIGN.md#5-decfec-indicators](https://github.com/FatecNeoHorizon/API_6S/blob/main/docs/UI-DESIGN.md#5-decfec-indicators) | Referência validada |
+| Tela Perdas | UI | Referência visual da aba de perdas da mesma tela | [UI-DESIGN.md#5-decfec-indicators](https://github.com/FatecNeoHorizon/API_6S/blob/main/docs/UI-DESIGN.md#5-decfec-indicators) | Referência validada |
