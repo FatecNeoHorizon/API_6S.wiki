@@ -408,3 +408,11 @@ A escolha de `conjunto elétrico` nesta versão foi adotada por três razões pr
 - manter aderência à base analítica já disponível no projeto
 
 Essa abordagem permite uma primeira entrega tecnicamente consistente, com rastreabilidade, persistência e capacidade de evolução futura para unidades físicas mais próximas da instalação real dos sensores.
+
+---
+
+## 22. Referência de Artefatos
+
+| Artefato | Descrição | Link | Status |
+|---|---|---|---|
+| Tela TAM | Referência visual da tela de TAM | [UI-DESIGN.md#5-decfec-indicators](https://github.com/FatecNeoHorizon/API_6S/blob/main/docs/UI-DESIGN.md#5-decfec-indicators) | Em definição / referência visual |
