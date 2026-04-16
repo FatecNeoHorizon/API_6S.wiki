@@ -1,5 +1,3 @@
-# US06 — Cálculo do TAM Físico
-
 ## 1. User Story
 As a commercial analyst, I want to calculate the physical TAM for sensor installation, to size the maximum universe of monitorable points in Brazil.
 
