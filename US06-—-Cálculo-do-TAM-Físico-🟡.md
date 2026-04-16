@@ -174,21 +174,21 @@ Exemplo:
 
 ## 12. Critérios de Aceite
 
-O sistema deve calcular o TAM como a contagem de conjuntos elétricos únicos.
-O sistema deve garantir que cada conjunto elétrico seja contado apenas uma vez.
-O cálculo deve utilizar conjunto elétrico como unidade base.
-O sistema deve exibir o total geral de TAM.
-O sistema deve apresentar o TAM segmentado por distribuidora.
-O resultado deve ser armazenado em estrutura agregada.
-O cálculo deve ocorrer após atualização da base.
-O sistema deve permitir recálculo via endpoint.
-O endpoint deve retornar dados corretamente estruturados.
-O TAM deve ser exibido no dashboard.
-Filtros devem impactar corretamente os resultados exibidos.
-O sistema deve permitir busca por distribuidora ou conjunto elétrico.
-O cálculo não deve considerar custo de sensores.
-Conjuntos válidos devem ser considerados mesmo com dados ausentes.
-O sistema deve registrar data e base do cálculo.
+* O sistema deve calcular o TAM como a contagem de conjuntos elétricos únicos.
+* O sistema deve garantir que cada conjunto elétrico seja contado apenas uma vez.
+* O cálculo deve utilizar conjunto elétrico como unidade base.
+* O sistema deve exibir o total geral de TAM.
+* O sistema deve apresentar o TAM segmentado por distribuidora.
+* O resultado deve ser armazenado em estrutura agregada.
+* O cálculo deve ocorrer após atualização da base.
+* O sistema deve permitir recálculo via endpoint.
+* O endpoint deve retornar dados corretamente estruturados.
+* O TAM deve ser exibido no dashboard.
+* Filtros devem impactar corretamente os resultados exibidos.
+* O sistema deve permitir busca por distribuidora ou conjunto elétrico.
+* O cálculo não deve considerar custo de sensores.
+* Conjuntos válidos devem ser considerados mesmo com dados ausentes.
+* O sistema deve registrar data e base do cálculo.
 
 ---
 
