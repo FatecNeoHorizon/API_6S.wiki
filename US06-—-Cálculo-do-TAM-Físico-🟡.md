@@ -300,32 +300,28 @@ Executa o recálculo do TAM físico para o lote atual ou para um lote informado.
 
 ---
 
-## 15. Estrutura da Tela
+## 15. Estrutura de Apresentação
 
-### 15.1 Componentes
-- card principal com total TAM
-- tabela por distribuidora
-- texto explicativo do cálculo
-- data de referência do lote
-- indicador de atualização
+Na primeira versão, o indicador de TAM físico será apresentado como **card no Dashboard principal da plataforma**, e não em uma tela exclusiva.
 
-### 15.2 Filtros
-- distribuidora
-- estado
-- ano
-- lote de referência
+### 15.1 Componentes previstos
+- card principal com total TAM físico
+- tooltip ou texto de ajuda com memória resumida do cálculo
+- indicador de data de atualização
+- possibilidade futura de detalhamento por distribuidora
 
-### 15.3 Campo de busca
-Permitir busca por:
-- nome da distribuidora
-- nome do conjunto elétrico
-- código do conjunto elétrico
+### 15.2 Comportamento esperado
+- o card deve exibir o total geral do TAM físico
+- o card deve apresentar a data ou lote de referência do cálculo
+- ao interagir com o card, o usuário poderá futuramente acessar uma visão detalhada, caso essa funcionalidade seja implementada
+- enquanto não houver tela dedicada, a visualização será resumida no dashboard
 
-### 15.4 Comportamento esperado
-- os filtros devem afetar o total exibido e a tabela
-- sem filtro, a tela deve exibir o total global
-- a memória de cálculo deve permanecer visível
-- caso não existam dados para o filtro, a interface deve retornar estado vazio controlado
+### 15.3 Evolução prevista
+Em versões futuras, o indicador poderá evoluir para uma tela analítica própria com:
+- detalhamento por distribuidora
+- filtros
+- memória de cálculo expandida
+- exportação
 
 ---
 
@@ -415,4 +411,7 @@ Essa abordagem permite uma primeira entrega tecnicamente consistente, com rastre
 
 | Artefato | Descrição | Link | Status |
 |---|---|---|---|
-| Tela TAM | Referência visual da tela de TAM | [UI-DESIGN.md#5-decfec-indicators](https://github.com/FatecNeoHorizon/API_6S/blob/main/docs/UI-DESIGN.md#5-decfec-indicators) | Em definição / referência visual |
+| Dashboard principal | Contexto de exibição do card de TAM físico | _inserir link do artefato quando existir_ | Em definição |
+| Card TAM no Dashboard | Exibição resumida do indicador TAM físico | N/A | Ainda não desenhado |
+| Tela detalhada de TAM | Visão analítica futura do indicador | N/A | Não definida |
+
