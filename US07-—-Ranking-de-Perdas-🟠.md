@@ -187,52 +187,15 @@ Retorna:
 
 ## 14. Critérios de Aceite
 
-### CA01 — Ranking por DEC
 O sistema deve ordenar distribuidoras pelo maior valor de DEC.
-
----
-
-### CA02 — Ranking por FEC
 O sistema deve ordenar distribuidoras pelo maior valor de FEC.
-
----
-
-### CA03 — Sem agregação indevida
 Os valores devem representar o período selecionado, sem soma indevida.
-
----
-
-### CA04 — Aplicação de filtros
 Os filtros de período devem impactar os dados exibidos.
-
----
-
-### CA05 — Campo de busca
 O sistema deve permitir busca por distribuidora.
-
----
-
-### CA06 — Classificação visual
 O sistema deve exibir status conforme, alerta ou crítico.
-
----
-
-### CA07 — Atualização dinâmica
 Ao alterar o período, o ranking deve ser atualizado.
-
----
-
-### CA08 — API funcional
 O endpoint deve retornar os dados corretamente.
-
----
-
-### CA09 — Exibição correta
 A tabela deve exibir todos os campos definidos.
-
----
-
-### CA10 — Ordenação
 O usuário deve poder ordenar a tabela.
 
 ---
