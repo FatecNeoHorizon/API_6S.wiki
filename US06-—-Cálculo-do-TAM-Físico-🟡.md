@@ -1,43 +1,47 @@
+# US06 — Cálculo do TAM Físico
+
 ## 1. User Story
 As a commercial analyst, I want to calculate the physical TAM for sensor installation, to size the maximum universe of monitorable points in Brazil.
 
 ---
 
-## 2. Objetivo da Funcionalidade
-Permitir a mensuração do universo máximo de pontos onde sensores poderiam ser instalados na rede elétrica, utilizando dados públicos da ANEEL.
-
-O cálculo deve servir como base para análises comerciais e estratégicas do produto.
+## 2. Requirements Relacionados
+- RF04 — Physical TAM Calculation
+- RF01 — ETL Pipeline (fonte de dados)
 
 ---
 
-## 3. Interpretação
-O TAM físico representa o total de pontos tecnicamente monitoráveis da rede elétrica.
+## 3. Interpretação Consolidada
 
-Embora o cliente tenha definido diversas possíveis unidades físicas (alimentadores, trechos, derivações, etc.), a primeira versão do sistema adotará:
+O TAM físico representa o número máximo de pontos onde sensores poderiam ser instalados na rede elétrica, sem considerar restrições comerciais.
 
-👉 **conjunto elétrico como unidade padrão**
+O cliente definiu que:
 
-Assim, o TAM será calculado como a quantidade total de conjuntos elétricos únicos presentes na base.
+> “TAM responde à pergunta: onde o sensor poderia caber?”
 
-Essa decisão permite:
-- simplificação do cálculo
-- uso direto dos dados disponíveis
-- consistência analítica inicial
+O cálculo deve ser baseado em **unidades físicas da rede elétrica**, e não em entidades institucionais como distribuidoras.
+
+Para a primeira versão do sistema, devido à disponibilidade de dados e complexidade de implementação, foi definida a seguinte abordagem:
+
+👉 O TAM será calculado utilizando **conjunto elétrico como unidade de análise**
+
+Essa escolha funciona como um **proxy técnico de ponto monitorável**, permitindo viabilidade imediata do cálculo.
 
 ---
 
 ## 4. Regra de Negócio
 
-- TAM representa o universo máximo de instalação possível
+- TAM representa o universo técnico total possível
 - Não considerar:
-  - restrições comerciais
   - custo de sensores
-  - viabilidade operacional
+  - viabilidade comercial
+  - restrições operacionais
 - Não utilizar distribuidoras como unidade de cálculo
-- Unidade padrão:
+- Unidade base:
   - conjunto elétrico
-- O cálculo deve considerar apenas:
-  - registros válidos com id_conjunto_eletrico
+- Cada conjunto elétrico deve ser contado apenas uma vez
+- Dados duplicados devem ser ignorados
+- Dados incompletos não invalidam o conjunto
 
 ---
 
@@ -51,54 +55,45 @@ TAM = COUNT(DISTINCT id_conjunto_eletrico)
 
 ## 6. Lógica de Processamento
 
-O cálculo deve seguir as etapas:
+O cálculo deve seguir o fluxo:
 
-1. Ler dados da base analítica (pós-ETL)
-2. Filtrar registros válidos
-3. Extrair campo:
+1. Ler dados da base analítica (pós-ETL ANEEL)
+2. Selecionar registros contendo:
    - id_conjunto_eletrico
-4. Remover duplicidades
-5. Agrupar dados:
+   - distribuidora
+3. Remover duplicidade por conjunto elétrico
+4. Calcular:
    - total geral
    - total por distribuidora
-6. Persistir resultado
+5. Persistir resultado
 
 ---
 
 ## 7. Fonte de Dados
 
-Dados provenientes da ANEEL, coletados via ETL:
+Os dados são provenientes da ANEEL, coletados via pipeline de ingestão:
 
-- Indicadores de continuidade (DEC/FEC)
-- Dados estruturados por conjunto elétrico :contentReference[oaicite:1]{index=1}  
+- Indicadores DEC/FEC
+- Estrutura por conjunto elétrico :contentReference[oaicite:1]{index=1}  
 
 ---
 
 ## 8. Modelo de Dados
 
-### 8.1 Tabela / Coleção: indicadores_energia
+### 8.1 Base Analítica (indicadores)
 
-Campos relevantes:
-
+Campos utilizados:
 - id_conjunto_eletrico
 - distribuidora
 - estado
 - ano
-- mes
-- dec_apurado
-- fec_apurado
-- perdas_tecnicas
-- perdas_nao_tecnicas
 - lote_importacao
 
 ---
 
-### 8.2 Tabela / Coleção: indicadores_tam
-
-Tabela agregada para performance
+### 8.2 Tabela Agregada (indicadores_tam)
 
 Campos:
-
 - id
 - data_calculo
 - total_conjuntos
@@ -107,34 +102,50 @@ Campos:
 
 ---
 
-## 9. Processo Técnico
+## 9. Estrutura da Tela (Dashboard / Relatório)
 
-### Fluxo:
+### 9.1 Componentes
 
-1. ETL executa ingestão ANEEL  
-2. Dados são normalizados  
-3. Job de cálculo de TAM é executado  
-4. Resultado é persistido  
-5. API expõe os dados  
-6. Front consome e exibe  
-
----
-
-## 10. Estratégia de Execução
-
-O cálculo pode ser executado:
-
-- automaticamente após ETL
-- manualmente via endpoint
+- Card principal:
+  - Total TAM
+- Tabela analítica:
+  - Distribuidora | Total de conjuntos
+- Texto explicativo:
+  - "TAM baseado em conjuntos elétricos da ANEEL"
 
 ---
 
-## 11. Endpoints
+### 9.2 Filtros
+
+- Distribuidora
+- Ano
+- Estado (se disponível)
+
+---
+
+### 9.3 Campo de Busca
+
+Permitir busca por:
+- nome da distribuidora
+- código ou nome do conjunto elétrico
+
+---
+
+### 9.4 Comportamento dos Filtros
+
+- Filtros devem afetar:
+  - total exibido
+  - breakdown por distribuidora
+- Caso nenhum filtro seja aplicado:
+  - mostrar total global
+
+---
+
+## 10. Endpoints
 
 ### GET /analytics/tam
 
 Retorna:
-
 - total geral
 - total por distribuidora
 - data do cálculo
@@ -143,75 +154,71 @@ Retorna:
 
 ### POST /analytics/tam/recalculate
 
-- força recálculo do TAM
+Executa recálculo do TAM
 
 ---
 
-## 12. Forma de Apresentação (Front-end)
-
-- Card principal:
-  - Total de pontos monitoráveis
-- Breakdown:
-  - por distribuidora
-- Tooltip explicativo:
-  - "Baseado na quantidade de conjuntos elétricos da ANEEL"
-
----
-
-## 13. Memória de Cálculo
+## 11. Memória de Cálculo
 
 O sistema deve exibir:
 
-- total de conjuntos considerados
-- data do cálculo
-- lote utilizado
+- descrição do cálculo
+- data de execução
+- base utilizada
+
+Exemplo:
+
+"TAM calculado com base na quantidade de conjuntos elétricos únicos da base ANEEL."
+
+⚠️ O sistema não exibirá valor financeiro real, pois o cliente não fornece o custo do sensor.
 
 ---
 
-## 14. Critérios de Aceite
+## 12. Critérios de Aceite
 
-* O sistema deve calcular o TAM como a contagem de conjuntos elétricos únicos.
-* O sistema deve garantir que cada conjunto elétrico seja contado apenas uma vez.
-* O sistema deve utilizar conjunto elétrico como unidade de cálculo.
-* O sistema deve retornar o total geral de conjuntos elétricos.
-* O sistema deve retornar o total por distribuidora.
-* O resultado deve ser armazenado em tabela/coleção agregada.
-* O cálculo deve ser executado após o ETL.
-* O sistema deve permitir recálculo via endpoint.
-* O endpoint deve retornar os dados corretamente.
-* O TAM deve ser exibido no dashboard.
-* O sistema deve apresentar descrição do cálculo.
-* O cálculo não deve considerar custo ou viabilidade.
-* Registros com dados incompletos não devem invalidar o conjunto.
-* O sistema deve registrar data e lote do cálculo.
-* O TAM deve refletir a base atual após atualização.
-
----
-
-## 15. Decisões do Cliente
-
-- TAM responde: “onde o sensor poderia caber”
-- Não utilizar distribuidoras como unidade
-- Utilizar conjunto elétrico na primeira versão
-- Valor econômico é apenas estimativo
+O sistema deve calcular o TAM como a contagem de conjuntos elétricos únicos.
+O sistema deve garantir que cada conjunto elétrico seja contado apenas uma vez.
+O cálculo deve utilizar conjunto elétrico como unidade base.
+O sistema deve exibir o total geral de TAM.
+O sistema deve apresentar o TAM segmentado por distribuidora.
+O resultado deve ser armazenado em estrutura agregada.
+O cálculo deve ocorrer após atualização da base.
+O sistema deve permitir recálculo via endpoint.
+O endpoint deve retornar dados corretamente estruturados.
+O TAM deve ser exibido no dashboard.
+Filtros devem impactar corretamente os resultados exibidos.
+O sistema deve permitir busca por distribuidora ou conjunto elétrico.
+O cálculo não deve considerar custo de sensores.
+Conjuntos válidos devem ser considerados mesmo com dados ausentes.
+O sistema deve registrar data e base do cálculo.
 
 ---
 
-## 16. Evolução Futura
+
+## 13. Decisões do Cliente
+
+- TAM responde “onde o sensor poderia caber”
+- Não usar distribuidoras como unidade
+- Utilizar conjunto elétrico como proxy inicial
+- Valor financeiro não será calculado nesta versão
+
+---
+
+## 14. Evolução Futura
 
 - Cálculo por:
   - alimentadores
   - trechos
   - subestações
 - TAM econômico
-- Multi-granularidade
+- Modelagem multi-granular
 
 ---
 
-## 17. Observações Técnicas
+## 15. Observações Técnicas
 
-A escolha de conjunto elétrico como unidade inicial permite:
+A escolha de conjunto elétrico permite:
 
 - reduzir complexidade
-- acelerar entrega
-- manter consistência com dados disponíveis
+- garantir entrega na Sprint
+- manter consistência com a base disponível
