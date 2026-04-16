@@ -1,23 +1,3 @@
-Sim. A história anterior ficou desalinhada com a tela.
-
-Pelas imagens, essa funcionalidade não é só um “ranking simples”. A tela já define uma estrutura bem mais específica:
-
-- alternância entre abas `DEC / FEC` e `Perdas`
-- cards-resumo no topo
-- gráfico de evolução temporal
-- gráfico de distribuição por status
-- tabela ranqueada de distribuidoras
-- filtros rápidos de período
-- filtro adicional na tabela
-- exportação
-
-Então a história precisa ser reescrita considerando **o comportamento real da tela** e não só a ideia geral do ranking.
-
-Abaixo está uma versão evoluída em **Markdown**, já alinhada ao layout mostrado.
-
-```markdown
-# US07 — API e Dashboard de Indicadores DEC/FEC e Ranking de Distribuidoras
-
 ## 1. User Story
 As a data analyst, I want a ranking of regions by energy losses, to identify the most critical areas and support technical and commercial decisions.
 
