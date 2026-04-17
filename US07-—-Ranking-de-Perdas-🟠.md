@@ -1,5 +1,5 @@
 ## 1. User Story
-As a data analyst, I want a ranking of regions by energy losses, to identify the most critical areas and support technical and commercial decisions.
+As a data analyst, I want to rank regions based on continuity and loss indicators, so that I can identify the most critical areas and support technical and commercial decisions.
 
 ---
 
@@ -13,38 +13,33 @@ As a data analyst, I want a ranking of regions by energy losses, to identify the
 
 ## 3. Objetivo Funcional
 
-Disponibilizar uma tela analítica de **Indicadores DEC/FEC** que permita ao usuário:
+Disponibilizar uma funcionalidade analítica para **classificação e ordenação de distribuidoras/regiões por criticidade**, usando como base principal os indicadores de continuidade da rede **DEC** e **FEC**, com apoio complementar dos indicadores de perdas.
 
-- visualizar indicadores nacionais resumidos de continuidade da rede
-- acompanhar a evolução temporal dos indicadores
-- visualizar a distribuição das distribuidoras por status regulatório
-- consultar um ranking detalhado de distribuidoras com base em **DEC** e **FEC**
-- alternar entre a visão de **DEC/FEC** e a visão de **Perdas**
+O objetivo da funcionalidade é permitir ao usuário:
 
-O objetivo da funcionalidade é apoiar a análise operacional da rede elétrica com foco em desempenho regulatório e comparação entre distribuidoras, servindo como base para identificação de regiões mais críticas.
+- visualizar os indicadores de continuidade da rede
+- comparar distribuidoras ou regiões
+- classificar automaticamente os registros por nível de criticidade
+- ordenar a tabela a partir dessa criticidade
+- apoiar decisões técnicas e comerciais sobre onde atuar primeiro
+
+Na primeira versão, a criticidade será calculada a partir de regras analíticas e ordenação dos valores observados, **sem uso de machine learning ou modelos preditivos**.
 
 ---
 
 ## 4. Interpretação Consolidada
 
-Embora a redação original da história mencione “ranking of regions by energy losses”, a interface apresentada e a modelagem atual da funcionalidade mostram que a entrega está centrada em uma **tela de indicadores DEC/FEC**, com apoio de visualizações complementares e uma aba separada para perdas.
+Embora a redação original da história mencione “ranking of regions by energy losses”, a funcionalidade real da sprint está centrada em uma **visão analítica de DEC/FEC**, com perdas como indicador complementar, adicionando uma camada de **criticidade** para melhorar a priorização dos resultados.
 
-A funcionalidade principal da tela é composta por dois contextos:
+A lógica da funcionalidade passa a ser:
 
-### 4.1 Aba DEC/FEC
-A aba principal apresenta:
-- cards de resumo nacional
-- gráfico de evolução mensal de DEC e FEC
-- gráfico de distribuição por status
-- ranking de distribuidoras com DEC, meta DEC, FEC, meta FEC e status
+- **DEC e FEC** como indicadores principais
+- **perdas** como dimensão complementar
+- **criticidade** como regra de classificação
+- **ranking/sort** como ordenação dos registros mais críticos para os menos críticos
 
-### 4.2 Aba Perdas
-A aba secundária apresenta:
-- cards de perdas técnicas, perdas não técnicas e perdas totais
-- gráfico de evolução de perdas
-- possibilidade de expansão futura para ranking específico de perdas
-
-Assim, esta história deve ser entendida como uma funcionalidade de **dashboard analítico com ranking**, e não apenas como um endpoint isolado de ordenação.
+Assim, esta história não deve ser tratada como um ranking puro de perdas, nem apenas como dashboard de continuidade.  
+Ela representa uma funcionalidade de **priorização analítica por criticidade**, baseada em continuidade e reforçada por perdas.
 
 ---
 
@@ -52,196 +47,194 @@ Assim, esta história deve ser entendida como uma funcionalidade de **dashboard 
 
 Esta versão contempla:
 
-- aba **DEC/FEC**
-- aba **Perdas**
-- filtros rápidos por período:
-  - 7 dias
-  - 30 dias
-  - 90 dias
-  - 1 ano
-  - personalizado
-- cards-resumo da aba ativa
-- gráfico temporal da aba ativa
-- gráfico de distribuição por status na aba DEC/FEC
-- tabela de ranking de distribuidoras
-- filtro local da tabela
-- exportação dos dados exibidos
+- visualização dos indicadores `DEC` e `FEC`
+- exibição de perdas como informação complementar
+- classificação de cada distribuidora/região por criticidade
+- ordenação por criticidade
+- ordenação alternativa por DEC, FEC ou perdas
+- filtros por período
+- tabela analítica com status/criticidade
+- série temporal dos indicadores principais
+- rastreabilidade por lote e data de carga
 
-Esta versão não contempla:
+Esta versão **não contempla**:
 
 - machine learning
-- score composto de criticidade
-- projeção futura
-- ranking por trecho, subestação ou conjunto elétrico
-- heatmap nesta mesma tela
+- regressão
+- previsão futura
+- score estatístico treinado
+- heatmap nesta mesma história
+- ranking por ativo individual da rede
 
 ---
 
 ## 6. Regra de Negócio
 
-### 6.1 Aba DEC/FEC
-- A análise principal deve usar os indicadores:
-  - `DEC`
-  - `FEC`
-- O ranking deve ser apresentado por **distribuidora**
-- A tabela deve exibir:
-  - distribuidora
-  - DEC observado
-  - meta DEC
-  - FEC observado
-  - meta FEC
-  - status
-- A ordenação padrão da tabela deve seguir o indicador principal selecionado para a tela
-- O status deve refletir a relação entre valor observado e limite regulatório
-- DEC e FEC devem ser exibidos conjuntamente na tabela
+### 6.1 Indicadores principais
+A análise principal deve usar:
 
-### 6.2 Aba Perdas
-- A aba deve apresentar:
-  - perdas técnicas
-  - perdas não técnicas
-  - perdas totais
-- Os valores devem ser comparados com respectivas metas, quando disponíveis
-- A aba deve exibir evolução temporal dos indicadores de perdas
+- `DEC`
+- `FEC`
 
-### 6.3 Regras gerais
-- Todos os dados devem respeitar o período selecionado
-- A troca de aba deve atualizar cards, gráficos e métricas exibidas
-- O filtro da tabela deve impactar apenas os dados tabulares, sem alterar indevidamente os cards globais, salvo decisão explícita de produto
-- A exportação deve respeitar os filtros ativos
+### 6.2 Indicador complementar
+A funcionalidade deve também exibir:
+
+- perdas técnicas e/ou totais, conforme disponibilidade da base
+
+### 6.3 Criticidade
+A criticidade deve ser usada como regra de priorização analítica.
+
+Ela deve refletir:
+
+- pior desempenho em `DEC`
+- pior desempenho em `FEC`
+- perdas elevadas como fator complementar de desempate ou reforço
+
+### 6.4 Ordenação
+A tabela deve permitir:
+
+- ordenação padrão por criticidade
+- ordenação alternativa por:
+  - DEC
+  - FEC
+  - perdas
+
+### 6.5 Regras gerais
+- todos os dados devem respeitar o período selecionado
+- cada distribuidora/região deve aparecer uma vez na tabela final
+- a criticidade deve ser derivada dos valores observados no período
+- a funcionalidade não deve usar previsão ou inferência estatística nesta versão
 
 ---
 
 ## 7. Definição Técnica do Cálculo
 
 ### 7.1 Unidade de análise
-A unidade principal da tabela de ranking será:
+A unidade principal da tabela será:
 
 - `distribuidora`
 
-### 7.2 Métricas da aba DEC/FEC
+ou, quando aplicável na base consolidada:
+
+- `regiao`
+
+### 7.2 Métricas principais
 - `dec_apurado`
 - `fec_apurado`
 - `meta_dec`
 - `meta_fec`
 
-### 7.3 Métricas da aba Perdas
+### 7.3 Métricas complementares
 - `perdas_tecnicas`
 - `perdas_nao_tecnicas`
 - `perdas_totais`
-- metas correspondentes, quando disponíveis
 
-### 7.4 Cálculo dos cards nacionais da aba DEC/FEC
+### 7.4 Cálculo dos indicadores principais
 
-#### DEC médio nacional
+#### DEC médio no período
 ```text
-DEC_MEDIO_NACIONAL = AVG(dec_apurado)
+DEC_PERIODO = AVG(dec_apurado)
 ```
 
-#### FEC médio nacional
+#### FEC médio no período
 ```text
-FEC_MEDIO_NACIONAL = AVG(fec_apurado)
+FEC_PERIODO = AVG(fec_apurado)
 ```
 
-#### Distribuidoras conformes
+#### Perdas médias no período
 ```text
-DISTRIBUIDORAS_CONFORMES = COUNT(distribuidora WHERE status = "conforme")
+PERDAS_PERIODO = AVG(perdas_totais)
 ```
 
-#### Alertas ativos
-```text
-ALERTAS_ATIVOS = COUNT(distribuidora WHERE status IN ("alerta", "critico"))
-```
-
-### 7.5 Cálculo dos cards da aba Perdas
-
-#### Perdas Técnicas
-```text
-PERDAS_TECNICAS = AVG(perdas_tecnicas)
-```
-
-#### Perdas Não Técnicas
-```text
-PERDAS_NAO_TECNICAS = AVG(perdas_nao_tecnicas)
-```
-
-#### Perdas Totais
-```text
-PERDAS_TOTAIS = AVG(perdas_totais)
-```
-
-### 7.6 Regra de classificação visual
-A classificação deve ser baseada na razão entre valor observado e meta.
-
-#### Fórmulas
+### 7.5 Percentual em relação à meta
 ```text
 PERCENTUAL_DEC = dec_apurado / meta_dec
 PERCENTUAL_FEC = fec_apurado / meta_fec
 ```
 
-#### Faixas
+### 7.6 Classificação base por indicador
 ```text
 SE percentual <= 0.50 → Conforme
 SE percentual > 0.50 E percentual <= 1.00 → Alerta
 SE percentual > 1.00 → Crítico
 ```
 
-#### Regra do status final da distribuidora
-Se a tabela exibir apenas um campo `status`, o sistema deve usar o pior status entre DEC e FEC.
+### 7.7 Regra de criticidade final
+A criticidade final deve seguir a pior condição entre os indicadores principais, com perdas como fator complementar.
 
-Exemplo:
+Exemplo de regra inicial:
+
 ```text
-status_final = pior(status_dec, status_fec)
+SE status_dec = "critico" OU status_fec = "critico" → criticidade = "alta"
+SE status_dec = "alerta" OU status_fec = "alerta" → criticidade = "media"
+SE status_dec = "conforme" E status_fec = "conforme" → criticidade = "baixa"
 ```
 
-### 7.7 Ordenação do ranking
-A tabela deve suportar ordenação por coluna.
-
-Ordenação padrão inicial:
+Refinamento com perdas:
 ```text
-ORDER BY dec_apurado DESC
+SE criticidade = "media" E perdas_totais acima da média do período → elevar prioridade de ordenação
 ```
 
-Ordenações alternativas:
+### 7.8 Ordenação padrão
 ```text
-ORDER BY fec_apurado DESC
-ORDER BY meta_dec ASC|DESC
-ORDER BY meta_fec ASC|DESC
+ORDER BY criticidade DESC, dec_apurado DESC, fec_apurado DESC
 ```
+
+Ou, em versão com score auxiliar:
+```text
+criticidade_score = peso_dec + peso_fec + peso_perdas
+ORDER BY criticidade_score DESC
+```
+
+### 7.9 Recomendação de MVP
+Para o MVP, a implementação mais simples e estável é:
+
+1. calcular status DEC
+2. calcular status FEC
+3. definir criticidade final pela pior condição
+4. usar perdas como desempate secundário
+5. ordenar do mais crítico ao menos crítico
 
 ---
 
 ## 8. Premissas Técnicas
 
-- A base da ANEEL já deve estar tratada via ETL
-- Os indicadores apurados devem estar disponíveis por distribuidora e período
-- As metas regulatórias devem estar disponíveis ou associáveis à distribuidora
-- O sistema deve usar apenas o lote analítico ativo
-- Os gráficos e cards devem refletir sempre o mesmo recorte temporal selecionado
-- O cálculo deve ser determinístico para o mesmo período e lote
+- a base da ANEEL já deve estar tratada via ETL
+- os indicadores `DEC` e `FEC` devem estar disponíveis por distribuidora/região e período
+- as perdas devem estar disponíveis como dado complementar
+- as metas regulatórias devem estar disponíveis ou associáveis
+- o sistema deve usar apenas o lote analítico ativo
+- o cálculo deve ser determinístico para o mesmo período e lote
+- o backend será implementado em FastAPI
+- os dados públicos operacionais devem estar em MongoDB
 
 ---
 
 ## 9. Lógica de Processamento
 
 1. Ler a base analítica consolidada.
-2. Aplicar filtro de período.
-3. Aplicar filtros adicionais, quando informados.
-4. Carregar os indicadores da aba selecionada.
-5. Para a aba DEC/FEC:
-   - calcular cards nacionais
-   - calcular série temporal de DEC e FEC
-   - calcular distribuição por status
-   - montar ranking por distribuidora
-6. Para a aba Perdas:
-   - calcular cards de perdas
-   - calcular série temporal de perdas
-   - preparar estrutura de visualização da aba
-7. Retornar payload estruturado para a tela.
-8. Registrar metadados da consulta:
+2. Filtrar o lote ativo de referência.
+3. Aplicar o período selecionado.
+4. Selecionar os campos necessários:
+   - distribuidora/região
+   - DEC
+   - FEC
+   - meta DEC
+   - meta FEC
+   - perdas
+   - lote
+5. Consolidar os valores por unidade analítica.
+6. Calcular DEC e FEC do período.
+7. Calcular o status regulatório de DEC e FEC.
+8. Calcular a criticidade final.
+9. Aplicar perdas como critério complementar de priorização.
+10. Ordenar os resultados.
+11. Retornar os dados estruturados.
+12. Registrar:
    - período
-   - aba ativa
-   - lote de referência
-   - data/hora da consulta
+   - lote
+   - data/hora
+   - regra de criticidade usada
 
 ---
 
@@ -250,9 +243,8 @@ ORDER BY meta_fec ASC|DESC
 Os dados são provenientes da ANEEL e devem ser disponibilizados após ETL.
 
 ### Fontes lógicas
-- base de indicadores DEC/FEC
-- base de metas regulatórias
-- base de perdas
+- `distribution_indices`
+- `energy_losses_tariff`
 - metadados de lote/importação
 
 ### Campos mínimos esperados
@@ -263,8 +255,6 @@ Os dados são provenientes da ANEEL e devem ser disponibilizados após ETL.
 - `fec_apurado`
 - `meta_dec`
 - `meta_fec`
-- `perdas_tecnicas`
-- `perdas_nao_tecnicas`
 - `perdas_totais`
 - `lote_importacao`
 - `data_referencia`
@@ -282,96 +272,89 @@ Campos utilizados:
 - `fec_apurado`
 - `meta_dec`
 - `meta_fec`
-- `perdas_tecnicas`
-- `perdas_nao_tecnicas`
 - `perdas_totais`
 - `lote_importacao`
 - `data_referencia`
+
+### 11.2 Estrutura agregada sugerida
+#### `ranking_criticidade`
+- `id`
+- `data_calculo`
+- `lote_referencia`
+- `periodo_inicio`
+- `periodo_fim`
+- `regra_calculo_versao`
+- `resultado_json`
+- `status_calculo`
+
+#### `ranking_criticidade_item`
+- `id`
+- `ranking_id`
+- `distribuidora`
+- `dec_apurado`
+- `fec_apurado`
+- `perdas_totais`
+- `status_dec`
+- `status_fec`
+- `criticidade`
+- `ordem`
 
 ---
 
 ## 12. Endpoints
 
-### 12.1 GET `/analytics/dec-fec-dashboard`
-Retorna os dados completos da aba DEC/FEC.
+### 12.1 GET `/analytics/criticality-ranking`
+Retorna o ranking por criticidade.
 
 #### Resposta esperada
-- cards
-- série temporal
-- distribuição por status
-- ranking de distribuidoras
-- período aplicado
-- lote de referência
-
-### 12.2 GET `/analytics/losses-dashboard`
-Retorna os dados completos da aba Perdas.
-
-#### Resposta esperada
-- cards de perdas
-- série temporal de perdas
-- período aplicado
-- lote de referência
-
-### 12.3 GET `/analytics/dec-fec-ranking`
-Retorna apenas a tabela de ranking.
-
-#### Resposta esperada
-- distribuidora
+- distribuidora/região
 - DEC
 - meta DEC
 - FEC
 - meta FEC
-- status
+- perdas
+- criticidade
+- período aplicado
+- lote de referência
 
-### 12.4 GET `/analytics/export`
-Exporta os dados da aba e período selecionados.
+### 12.2 GET `/analytics/criticality-dashboard`
+Retorna dados agregados para visualização analítica.
+
+#### Resposta esperada
+- cards
+- série temporal
+- distribuição por criticidade
+- ranking principal
+
+### 12.3 POST `/analytics/criticality-ranking/recalculate`
+Executa o recálculo do ranking para o lote e período informados.
 
 ---
 
 ## 13. Estrutura da Tela
 
-### 13.1 Navegação interna
-A tela deve conter duas abas:
-- `DEC / FEC`
-- `Perdas`
+### 13.1 Componentes
+- cards de resumo
+- gráfico temporal de DEC/FEC
+- gráfico de distribuição por criticidade
+- tabela ranqueada por criticidade
 
-### 13.2 Barra superior
-A tela deve conter:
-- filtros rápidos de período
-- botão de período personalizado
-- botão de exportação
-
-### 13.3 Aba DEC/FEC
-Componentes:
-- card `DEC Médio Nacional`
-- card `FEC Médio Nacional`
-- card `Distribuidoras Conformes`
-- card `Alertas Ativos`
-- gráfico `Evolução DEC/FEC`
-- gráfico `Distribuição por Status`
-- tabela `Ranking de Distribuidoras`
-
-### 13.4 Aba Perdas
-Componentes:
-- card `Perdas Técnicas`
-- card `Perdas Não-Técnicas`
-- card `Perdas Totais`
-- gráfico `Evolução das Perdas`
-
-### 13.5 Ranking de Distribuidoras
+### 13.2 Tabela principal
 Colunas:
 - Distribuidora
 - DEC
 - Meta DEC
 - FEC
 - Meta FEC
-- Status
+- Perdas
+- Criticidade
 
-### 13.6 Comportamento esperado
-- a troca de aba deve atualizar a tela
-- o período selecionado deve afetar cards, gráficos e tabela
-- o botão `Filtrar` deve atuar sobre a tabela
-- o botão `Exportar` deve respeitar aba e filtros ativos
+### 13.3 Comportamento esperado
+- a tabela deve vir ordenada por criticidade
+- o usuário deve poder ordenar por DEC, FEC e perdas
+- o período deve afetar todos os componentes
+- o filtro deve refinar os dados exibidos
+- a exportação deve respeitar filtros e ordenação ativos
 
 ---
 
@@ -387,7 +370,7 @@ O sistema deve permitir:
 
 Filtros adicionais:
 - distribuidora
-- status
+- criticidade
 - critério de ordenação
 
 ---
@@ -408,64 +391,61 @@ A busca deve:
 
 - cards com indicadores resumidos
 - gráficos de linha para evolução temporal
-- gráfico de rosca para distribuição por status
-- tabela analítica com badges de status
-- alternância visual entre DEC/FEC e Perdas
+- gráfico de distribuição por criticidade
+- tabela analítica com badge de criticidade
+- perdas apresentadas como coluna complementar de apoio à priorização
 
 ---
 
 ## 17. Critérios de Aceite
 
-- O sistema deve exibir duas abas: `DEC/FEC` e `Perdas`.
-- A aba DEC/FEC deve exibir cards, gráficos e ranking conforme o layout definido.
-- A aba Perdas deve exibir cards e gráfico temporal conforme o layout definido.
-- O sistema deve atualizar os dados ao trocar o período.
-- O sistema deve calcular corretamente os cards nacionais.
-- O sistema deve montar corretamente a série temporal.
-- O sistema deve classificar distribuidoras em conforme, alerta ou crítico.
-- O sistema deve exibir a tabela de ranking com todas as colunas previstas.
-- O usuário deve conseguir filtrar e buscar na tabela.
-- O botão de exportação deve exportar os dados do contexto ativo.
-- Os dados exibidos devem respeitar o lote de referência.
-- O sistema não deve usar machine learning ou projeção nesta versão.
+- O sistema deve calcular a criticidade com base em DEC e FEC.
+- O sistema deve considerar perdas como fator complementar de apoio.
+- O sistema deve ordenar a tabela do mais crítico para o menos crítico.
+- O usuário deve poder ordenar por DEC, FEC e perdas.
+- O sistema deve respeitar o período selecionado.
+- O sistema deve exibir todas as colunas previstas.
+- O sistema deve permitir busca e filtro.
+- O sistema deve registrar lote e data da carga.
+- O sistema não deve usar machine learning ou previsão nesta versão.
+- O endpoint deve retornar estrutura consistente para frontend.
 
 ---
 
 ## 18. Decisões Consolidadas do Cliente
 
-- A análise principal deve focar continuidade da rede via DEC/FEC
-- Perdas devem existir como visão complementar
-- A leitura deve usar dados reais da ANEEL
-- A funcionalidade deve apoiar análise operacional e comercial
-- Não deve haver previsão ou criticidade composta nesta primeira versão
+- a análise principal deve focar continuidade da rede via DEC/FEC
+- perdas devem existir como visão complementar
+- a funcionalidade deve apoiar priorização comercial e técnica
+- não deve haver previsão ou criticidade composta por ML nesta primeira versão
 
 ---
 
 ## 19. Evolução Futura
 
-- ranking específico de perdas
-- score composto DEC + FEC
+- score composto formal de criticidade
+- heatmap integrado
 - ranking por conjunto elétrico
-- heatmap integrado à tela
 - filtros geográficos mais avançados
-- projeções e análises preditivas
+- modelos preditivos
+- priorização comercial com TAM/SAM
 
 ---
 
 ## 20. Observações Técnicas Finais
 
-A tela apresentada define uma funcionalidade mais ampla do que um ranking isolado. Por isso, esta história foi evoluída para refletir o comportamento real do dashboard, incluindo abas, cards, gráficos, tabela, filtros, exportação e regras de classificação visual.
+Esta história representa uma funcionalidade de **ranking por criticidade**, com base principal em `DEC` e `FEC`, usando perdas como variável complementar de ordenação e apoio analítico.
 
-Essa abordagem deixa a história mais aderente ao artefato de UI e mais útil para backend, frontend e validação funcional.
+Assim, ela fica alinhada com a necessidade da Sprint 2 de priorizar regiões, sem reduzir a funcionalidade a um ranking puro de perdas e sem confundir a história com uma simples tela de indicadores.
 
 ---
 
 ## 21. Riscos Técnicos Conhecidos
 
-- inconsistência entre metas regulatórias e indicadores observados pode afetar o status
-- agregação temporal incorreta pode distorcer DEC e FEC
-- ausência de metas pode comprometer classificação visual
-- a aba Perdas pode exigir refinamento adicional quando houver regra mais formal de ranking
+- ausência de uma fórmula final única de criticidade pode gerar variações de interpretação
+- agregação temporal inadequada pode distorcer DEC e FEC
+- ausência ou inconsistência de metas pode impactar a classificação
+- o uso de perdas como critério complementar precisa ser mantido simples no MVP
 
 ---
 
@@ -473,5 +453,5 @@ Essa abordagem deixa a história mais aderente ao artefato de UI e mais útil pa
 
 | Artefato | Tipo | Descrição | Link | Status |
 |---|---|---|---|---|
-| Tela DEC/FEC Indicators | UI | Referência visual da tela de indicadores DEC/FEC | [UI-DESIGN.md#5-decfec-indicators](https://github.com/FatecNeoHorizon/API_6S/blob/main/docs/UI-DESIGN.md#5-decfec-indicators) | Referência validada |
-| Tela Perdas | UI | Referência visual da aba de perdas da mesma tela | [UI-DESIGN.md#5-decfec-indicators](https://github.com/FatecNeoHorizon/API_6S/blob/main/docs/UI-DESIGN.md#5-decfec-indicators) | Referência validada |
+| Tela DEC/FEC Indicators | UI | Referência visual da tela de indicadores DEC/FEC com ranking e perdas complementares | [UI-DESIGN.md#5-decfec-indicators](https://github.com/FatecNeoHorizon/API_6S/blob/main/docs/UI-DESIGN.md#5-decfec-indicators) | Referência validada |
+| Tabela de Ranking por Criticidade | Funcionalidade | Ordenação analítica por criticidade com base em DEC/FEC e perdas | N/A | Em definição |
