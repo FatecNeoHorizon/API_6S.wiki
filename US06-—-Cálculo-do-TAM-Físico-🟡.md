@@ -1,3 +1,4 @@
+```markdown
 ## 1. User Story
 As a commercial analyst, I want to calculate the physical TAM for sensor installation, to size the maximum universe of monitorable points in Brazil.
 
@@ -16,6 +17,8 @@ Disponibilizar o cálculo do **TAM físico** da solução a partir da base anal�
 
 Na primeira versão, o cálculo será implementado usando **conjunto elétrico como unidade base de monitorabilidade**, por ser a menor unidade analítica estável já disponível e consolidada na base atual do projeto.
 
+A funcionalidade faz parte do bloco de **inteligência comercial da Sprint 2**, compondo uma das métricas concretas entregues para apoiar decisões de mercado da Tecsys.
+
 ---
 
 ## 4. Interpretação Consolidada
@@ -27,6 +30,8 @@ O cliente definiu que o TAM físico responde à pergunta:
 Isso significa que o indicador deve representar o universo técnico total de instalação possível, e não o mercado viável ou comercialmente acessível.
 
 Para a primeira entrega, o projeto adotará **conjunto elétrico** como **proxy técnico de ponto monitorável**. Essa decisão foi tomada para viabilizar a implementação com consistência sobre a base já disponível, evitando dependência imediata de modelagens mais complexas por trechos, subestações ou alimentadores.
+
+Do ponto de vista arquitetural, o cálculo utilizará exclusivamente **dados públicos operacionais da BDGD/ANEEL armazenados no MongoDB**, sem dependência de dados sensíveis ou qualquer interação com a camada de dados protegidos em PostgreSQL.
 
 ---
 
@@ -40,6 +45,8 @@ Esta versão do TAM físico contempla:
 - exibição da **memória resumida do cálculo**
 - persistência do resultado agregado
 - recálculo sob demanda e após atualização da base
+- rastreabilidade por **lote de importação**
+- exibição da **data/hora da última carga** e do **identificador da versão do lote**, conforme RNF05
 
 Esta versão **não contempla**:
 
@@ -48,6 +55,8 @@ Esta versão **não contempla**:
 - ponderação por criticidade
 - dedução por viabilidade operacional
 - cálculo multi-granular por alimentador, trecho ou subestação
+- aplicação de filtros operacionais com `ARE_LOC`
+- aplicação de filtros por `network_type`
 
 ---
 
@@ -68,6 +77,10 @@ Esta versão **não contempla**:
 - Registros com campos complementares ausentes não invalidam automaticamente o conjunto, desde que `id_conjunto_eletrico` esteja presente e válido.
 - O resultado por distribuidora corresponde à contagem de conjuntos únicos associados àquela distribuidora.
 - O total geral corresponde à contagem global de conjuntos únicos após deduplicação.
+- O cálculo do TAM deve operar apenas sobre dados públicos da BDGD/ANEEL armazenados no MongoDB.
+- Dados sensíveis mantidos em PostgreSQL não participam da lógica de cálculo.
+- O campo `ARE_LOC`, preservado para uso futuro no SAM, não deve influenciar o TAM nesta versão.
+- O campo `network_type`, derivado no ETL, não deve ser usado como filtro obrigatório nesta primeira implementação do TAM.
 
 ---
 
@@ -112,6 +125,15 @@ id_conjunto_eletrico
 
 Caso a base tenha versões ou lotes múltiplos, deve ser considerado apenas o **lote ativo de referência** do cálculo.
 
+### 7.7 Regra de rastreabilidade
+Cada cálculo deve estar associado a:
+
+- `lote_referencia`
+- `data_calculo`
+- `regra_calculo_versao`
+
+A mesma base e o mesmo lote devem produzir sempre o mesmo resultado.
+
 ---
 
 ## 8. Premissas Técnicas do Cálculo
@@ -122,6 +144,12 @@ Caso a base tenha versões ou lotes múltiplos, deve ser considerado apenas o **
 - O lote de referência do cálculo deve ser explícito.
 - O cálculo deve ser reprodutível: a mesma base e o mesmo lote devem gerar o mesmo resultado.
 - O processamento deve ser idempotente para o mesmo lote de dados.
+- A arquitetura do sistema separa responsabilidades entre bancos:
+  - `PostgreSQL` para dados sensíveis
+  - `MongoDB` para dados públicos BDGD/ANEEL
+- O cálculo do TAM físico deve ser executado apenas sobre coleções do MongoDB.
+- O backend será exposto via **FastAPI**, permitindo consumo por frontend React e documentação automática via Swagger.
+- O ETL segue o fluxo `extract → transform → load`, com logs por etapa e controle de versão por lote.
 
 ---
 
@@ -129,7 +157,7 @@ Caso a base tenha versões ou lotes múltiplos, deve ser considerado apenas o **
 
 O cálculo deverá seguir o fluxo abaixo:
 
-1. Ler a base analítica consolidada da ANEEL.
+1. Ler a base analítica consolidada da ANEEL no MongoDB.
 2. Filtrar apenas os registros do lote de referência ativo.
 3. Selecionar os campos mínimos necessários:
    - `id_conjunto_eletrico`
@@ -148,6 +176,10 @@ O cálculo deverá seguir o fluxo abaixo:
    - lote de referência
    - filtros aplicados
    - versão da regra de cálculo
+11. Disponibilizar para a interface:
+   - data/hora da última carga
+   - identificador da versão do lote
+   - memória resumida do cálculo
 
 ---
 
@@ -155,10 +187,21 @@ O cálculo deverá seguir o fluxo abaixo:
 
 Os dados são provenientes da ANEEL e devem ser disponibilizados pela camada analítica após o ETL.
 
+### Arquitetura de armazenamento
+- **MongoDB**:
+  - dados públicos BDGD/ANEEL
+  - base usada no cálculo do TAM
+- **PostgreSQL**:
+  - credenciais de usuários
+  - perfis de acesso
+  - dados sensíveis sujeitos à LGPD
+  - não participa do cálculo do TAM
+
 ### Fontes lógicas utilizadas
 - base de indicadores por conjunto elétrico
 - base de relacionamento entre conjunto elétrico e distribuidora
 - metadados de lote/importação
+- coleção `municipalities` / `CONJ`, quando aplicável como base de agregação analítica
 
 ### Campos mínimos esperados
 - `id_conjunto_eletrico`
@@ -168,6 +211,9 @@ Os dados são provenientes da ANEEL e devem ser disponibilizados pela camada ana
 - `ano`
 - `lote_importacao`
 - `data_referencia`
+
+### Observação
+Os campos `network_type` e `ARE_LOC`, preservados no ETL, devem permanecer disponíveis para evolução futura da análise, mas não fazem parte da lógica do TAM físico nesta primeira versão.
 
 ---
 
@@ -225,6 +271,12 @@ O resultado do TAM não deve ser recalculado em toda requisição de leitura se 
 - rastreabilidade
 - menor custo de processamento na camada de leitura
 
+### Relação com RNF05
+Após nova carga de dados, o sistema deve:
+- recalcular o TAM quando necessário
+- atualizar a data/hora da última carga exibida
+- atualizar o identificador do lote de referência exibido na interface
+
 ---
 
 ## 13. Endpoints
@@ -239,12 +291,14 @@ Retorna o último cálculo válido do TAM físico.
 - lote de referência
 - memória de cálculo
 - filtros disponíveis ou aplicados
+- data/hora da última carga
 
 #### Exemplo de resposta
 ```json
 {
   "total_tam_fisico": 1523,
   "data_calculo": "2026-04-16T10:30:00Z",
+  "data_ultima_carga": "2026-04-16T09:45:00Z",
   "lote_referencia": "aneel_2026_q1",
   "memoria_calculo": "TAM calculado com base na contagem de conjuntos elétricos únicos da base analítica ANEEL.",
   "por_distribuidora": [
@@ -291,6 +345,9 @@ Executa o recálculo do TAM físico para o lote atual ou para um lote informado.
 - O sistema deve registrar logs técnicos da execução.
 - O sistema deve permitir auditoria básica do lote utilizado.
 - O endpoint deve retornar erro claro quando não houver base processada disponível.
+- A API deve ser implementada em **FastAPI**.
+- A rota deve estar documentada automaticamente no Swagger/OpenAPI gerado pelo backend.
+- O cálculo deve operar sobre dados carregados no MongoDB, sem dependência da camada PostgreSQL.
 
 ### Erros esperados
 - `404` quando não existir cálculo disponível
@@ -308,6 +365,7 @@ Na primeira versão, o indicador de TAM físico será apresentado como **card no
 - card principal com total TAM físico
 - tooltip ou texto de ajuda com memória resumida do cálculo
 - indicador de data de atualização
+- indicador de lote de referência
 - possibilidade futura de detalhamento por distribuidora
 
 ### 15.2 Comportamento esperado
@@ -353,6 +411,7 @@ O sistema não exibirá valor financeiro do TAM nesta versão, pois o cliente n�
 - O sistema deve persistir o resultado em estrutura agregada.
 - O cálculo deve ser executado após atualização da base ou sob demanda.
 - O sistema deve registrar lote e data do cálculo.
+- O sistema deve exibir a data/hora da última carga e o identificador do lote.
 - O endpoint de leitura deve retornar a memória de cálculo.
 - O endpoint de recálculo deve permitir reprocessamento controlado.
 - Filtros devem impactar corretamente os resultados exibidos.
@@ -360,6 +419,8 @@ O sistema não exibirá valor financeiro do TAM nesta versão, pois o cliente n�
 - O sistema não deve usar distribuidora como unidade de contagem do TAM.
 - Registros duplicados não devem inflar o indicador.
 - Registros com dados complementares ausentes podem ser considerados, desde que tenham `id_conjunto_eletrico` válido.
+- O cálculo deve usar apenas dados públicos operacionais armazenados no MongoDB.
+- A API deve estar disponível via FastAPI com documentação automática.
 
 ---
 
@@ -392,6 +453,8 @@ Evoluções previstas para versões posteriores:
 - TAM econômico
 - comparação TAM x SAM
 - regras de elegibilidade mais refinadas por tecnologia de sensor
+- uso futuro de `ARE_LOC` como filtro operacional no SAM
+- uso futuro de `network_type` para segmentação analítica
 
 ---
 
@@ -405,6 +468,8 @@ A escolha de `conjunto elétrico` nesta versão foi adotada por três razões pr
 
 Essa abordagem permite uma primeira entrega tecnicamente consistente, com rastreabilidade, persistência e capacidade de evolução futura para unidades físicas mais próximas da instalação real dos sensores.
 
+A separação arquitetural entre **MongoDB** para dados públicos operacionais e **PostgreSQL** para dados sensíveis reduz acoplamento indevido, simplifica conformidade com LGPD e deixa explícito que o cálculo do TAM pertence exclusivamente à camada analítica pública.
+
 ---
 
 ## 22. Referência de Artefatos
@@ -414,4 +479,4 @@ Essa abordagem permite uma primeira entrega tecnicamente consistente, com rastre
 | Dashboard principal | Contexto de exibição do card de TAM físico | _inserir link do artefato quando existir_ | Em definição |
 | Card TAM no Dashboard | Exibição resumida do indicador TAM físico | N/A | Ainda não desenhado |
 | Tela detalhada de TAM | Visão analítica futura do indicador | N/A | Não definida |
-
+```
