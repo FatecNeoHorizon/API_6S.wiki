@@ -3,332 +3,335 @@ As an administrator, I want to create and manage terms of use and privacy polici
 
 ---
 
-## 2. Requirements Relacionados
-- RF07 — User and Profile Management
-- RF10 — LGPD Compliance
+## 2. Related Requirements
+- RF07 — User, Profile, Login and First Access Management
+- RF10 — LGPD Compliance and Consent Management
+- RF12 — Terms, Policies and Acceptance History Management
+- RNF06 — Security and Protection of Sensitive Data
+- RNF07 — Auditability and Immutability of Sensitive Records
 
 ---
 
-## 3. Objetivo Funcional
+## 3. Functional Objective
 
-Permitir o gerenciamento de termos de uso e políticas de privacidade da plataforma, incluindo criação, edição, versionamento, publicação, inativação e registro de aceite dos usuários.
+Allow the management of the platform’s terms of use and privacy policies, including creation, editing, versioning, publication, inactivation and user acceptance recording.
 
-Esta história cobre:
+This story covers:
 
-- listagem de termos
-- criação de rascunhos
-- edição de termos
-- publicação de novas versões
-- controle de status
-- histórico recente de aceite
-- integração com o fluxo de primeiro acesso
+- terms listing
+- draft creation
+- term editing
+- publication of new versions
+- status control
+- recent acceptance history
+- integration with the first access flow
 
-A funcionalidade deve garantir que o sistema sempre apresente ao usuário as **versões ativas mais recentes** dos documentos obrigatórios e preserve um histórico auditável de consentimento, em conformidade com a LGPD.
-
----
-
-## 4. Interpretação Consolidada
-
-Esta história representa a base documental e operacional da camada de consentimento da plataforma.
-
-Ela não trata apenas do CRUD de documentos legais. Ela também estrutura o mecanismo pelo qual o sistema:
-
-- versiona políticas
-- define quais documentos estão ativos
-- controla obrigatoriedade
-- registra aceite de forma auditável
-- mantém rastreabilidade histórica
-
-Com a documentação de LGPD já definida, a funcionalidade deve respeitar o princípio de transparência e manter o texto completo das versões publicadas, além de preservar o histórico de consentimento como registro imutável.
+The functionality must ensure that the system always presents the **latest active versions** of mandatory documents to the user and preserves an auditable history of consent in compliance with LGPD.
 
 ---
 
-## 5. Escopo da Primeira Versão
+## 4. Consolidated Interpretation
 
-Esta versão contempla:
+This story represents the documentary and operational foundation of the platform’s consent layer.
 
-- listagem de termos
-- filtro por status
-- busca por tipo ou descrição
-- criação de termo em draft
-- edição de termo draft ou ativo
-- publicação de termo
-- inativação automática da versão anterior ativa
-- exclusão apenas de drafts
-- histórico recente de aceite
-- integração com primeiro acesso para documentos obrigatórios
+It does not only cover CRUD operations for legal documents. It also structures the mechanism by which the system:
 
-Esta versão **não contempla**:
+- versions policies
+- defines which documents are active
+- controls document mandatory status
+- records acceptance in an auditable way
+- preserves historical traceability
 
-- workflow jurídico complexo
-- assinatura eletrônica avançada
-- aprovação multi-etapa
-- revogação de consentimento via interface do usuário final
-- gestão de múltiplos documentos legais fora dos tipos previstos
+With the LGPD documentation already defined, this functionality must comply with the principle of transparency and preserve the full content of published versions, while also keeping consent history as an immutable record.
 
 ---
 
-## 6. Tipos de Documento da Primeira Versão
+## 5. First Version Scope
 
-Tipos suportados:
+This version includes:
+
+- terms listing
+- filtering by status
+- search by type or description
+- creation of terms in draft status
+- editing of draft or active terms
+- publication of terms
+- automatic inactivation of the previous active version
+- deletion of drafts only
+- recent acceptance history
+- integration with first access for mandatory documents
+
+This version does **not** include:
+
+- complex legal workflow
+- advanced electronic signature
+- multi-step approval flow
+- consent revocation through the end-user interface
+- management of multiple legal document types beyond the planned scope
+
+---
+
+## 6. First Version Document Types
+
+Supported types:
 
 - `Terms of Use`
 - `Privacy Policy (LGPD)`
 
-### Observação
-A funcionalidade deve permitir expansão futura para outros tipos de documento, mas nesta etapa o foco é nos dois documentos obrigatórios do primeiro acesso.
+### Note
+The functionality must allow future expansion to other document types, but at this stage the focus is on the two mandatory first access documents.
 
 ---
 
-## 7. Regras de Negócio
+## 7. Business Rules
 
-- Apenas administradores podem acessar `/terms-management`.
-- O sistema deve permitir criar termos em status `Draft`.
-- O sistema deve permitir publicar termos em status `Active`.
-- Ao publicar uma nova versão de um termo do mesmo tipo, a versão ativa anterior deve ser automaticamente inativada.
-- O sistema deve permitir editar termos em status:
+- Only administrators may access `/terms-management`.
+- The system must allow creating terms in `Draft` status.
+- The system must allow publishing terms in `Active` status.
+- When publishing a new version of a term of the same type, the previous active version must be automatically inactivated.
+- The system must allow editing terms in status:
   - `Draft`
   - `Active`
-- Apenas termos em status `Draft` podem ser excluídos.
-- Termos `Active` e `Inactive` não podem ser apagados.
-- O fluxo de primeiro acesso deve exibir sempre a versão ativa mais recente dos documentos obrigatórios.
-- O aceite dos documentos deve ser registrado com:
-  - usuário
-  - tipo do documento
-  - versão
-  - data/hora
-- O histórico de aceite não deve ser sobrescrito ou removido.
+- Only terms in `Draft` status may be deleted.
+- `Active` and `Inactive` terms must not be deleted.
+- The first access flow must always display the most recent active version of mandatory documents.
+- Acceptance of documents must be recorded with:
+  - user
+  - document type
+  - version
+  - date/time
+- Acceptance history must not be overwritten or deleted.
 
 ---
 
-## 8. Regras de LGPD Aplicáveis
+## 8. Applicable LGPD Rules
 
-- O sistema deve garantir transparência sobre os documentos legais apresentados ao usuário.
-- O texto completo da versão da política deve ser preservado.
-- O versionamento deve permitir identificar exatamente qual conteúdo foi aceito.
-- O consentimento deve ser explícito.
-- O consentimento deve ser registrável e auditável.
-- O histórico de consentimento deve ser imutável.
-- Caso exista revogação futura, ela deve ser registrada como novo evento, e não como alteração do aceite anterior.
-- A funcionalidade deve preparar suporte a modelagem por cláusula, quando adotada.
-- O sistema deve preservar o conteúdo integral das versões publicadas para fins de prova e auditoria.
+- The system must guarantee transparency regarding the legal documents presented to the user.
+- The full text of each policy version must be preserved.
+- Versioning must allow identification of exactly which content was accepted.
+- Consent must be explicit.
+- Consent must be recordable and auditable.
+- Consent history must be immutable.
+- If future revocation exists, it must be recorded as a new event rather than a change to the original acceptance.
+- The functionality must prepare support for clause-level modeling, if adopted.
+- The system must preserve the full content of published versions for proof and audit purposes.
 
 ---
 
-## 9. Estrutura Funcional
+## 9. Functional Structure
 
-## 9.1 Listagem de Termos
+## 9.1 Terms Listing
 **Route:** `/terms-management`  
 **Access:** Administrator only
 
-### Componentes
-- card `Active Terms`
-- card `Drafts`
-- card `Inactive`
-- card `Users Who Accepted`
-- abas/filtros por status
-- campo de busca
-- tabela de termos
-- painel de histórico recente de aceite
-- botão `+ New Term`
+### Components
+- `Active Terms` card
+- `Drafts` card
+- `Inactive` card
+- `Users Who Accepted` card
+- status filter tabs
+- search field
+- terms table
+- recent acceptance history panel
+- `+ New Term` button
 
-### Colunas da tabela
-- tipo
-- versão
+### Table Columns
+- type
+- version
 - status
-- obrigatório
-- data de publicação
-- descrição
-- ações
+- mandatory
+- publication date
+- description
+- actions
 
 ---
 
-## 9.2 Criar Termo
+## 9.2 Create Term
 
-### Campos
-- tipo
-- versão
-- descrição
-- obrigatório / opcional
-- conteúdo completo do documento
+### Fields
+- type
+- version
+- description
+- mandatory / optional
+- full document content
 
-### Ações
-- cancelar
-- salvar draft
-- publicar termo
+### Actions
+- cancel
+- save draft
+- publish term
 
 ---
 
-## 9.3 Editar Termo
+## 9.3 Edit Term
 
-### Regra
-Disponível apenas para:
+### Rule
+Available only for:
 - `Draft`
 - `Active`
 
-### Campos
-- mesmos campos da criação, preenchidos com os dados existentes
+### Fields
+- same fields as creation, prefilled with existing data
 
 ---
 
-## 9.4 Excluir Draft
+## 9.4 Delete Draft
 
-### Regra
-Apenas documentos em status `Draft` podem ser excluídos.
+### Rule
+Only documents in `Draft` status may be deleted.
 
-### Comportamento esperado
-- exibir confirmação
-- remover permanentemente o draft
-- não permitir exclusão de `Active` ou `Inactive`
+### Expected Behavior
+- display confirmation
+- permanently remove the draft
+- do not allow deletion of `Active` or `Inactive`
 
 ---
 
-## 10. Definição Técnica
+## 10. Technical Definition
 
-### 10.1 Armazenamento
-- `PostgreSQL` para:
-  - versões de política
-  - cláusulas, quando aplicável
-  - histórico de consentimento
-- `MongoDB` não participa desta funcionalidade
+### 10.1 Storage
+- `PostgreSQL` for:
+  - policy versions
+  - clauses, when applicable
+  - consent history
+- `MongoDB` does not participate in this functionality
 
-### 10.2 Estruturas previstas
-A modelagem deve suportar:
+### 10.2 Planned Structures
+The model must support:
 
 - `TB_POLICY_VERSION`
-- `TB_POLICY_CLAUSE`, quando aplicável
+- `TB_POLICY_CLAUSE`, when applicable
 - `TB_CONSENT_LOG`
 
-### 10.3 Versionamento
-Cada versão publicada deve armazenar:
+### 10.3 Versioning
+Each published version must store:
 
-- tipo da política
-- número da versão
-- descrição
-- conteúdo integral
+- policy type
+- version number
+- description
+- full content
 - status
-- data de publicação
+- publication date
 
-### 10.4 Consentimento
-O aceite deve ser registrado como evento imutável.
+### 10.4 Consent
+Acceptance must be recorded as an immutable event.
 
-Campos mínimos esperados:
-- usuário
+Minimum expected fields:
+- user
 - policy_version_id
-- tipo de ação
-- data/hora
-- origem, quando aplicável
+- action type
+- date/time
+- source, when applicable
 
-### 10.5 Modelagem por cláusula
-Se a equipe implementar granularidade por cláusula, cada cláusula deve ter:
+### 10.5 Clause-Level Modeling
+If the team implements clause-level granularity, each clause must have:
 
-- identificador
-- texto
-- indicador `MANDATORY`
+- identifier
+- text
+- `MANDATORY` indicator
 
-Nesta sprint, isso pode ficar estruturado como base, mesmo que a UI ainda opere por documento completo.
+In this sprint, this may be structured as the base model even if the UI still operates on the full document level.
 
 ---
 
-## 11. Endpoints Sugeridos
+## 11. Suggested Endpoints
 
 ### GET `/terms`
-- lista termos
+- lists terms
 
 ### POST `/terms`
-- cria termo
+- creates a term
 
 ### PUT `/terms/{id}`
-- edita termo
+- edits a term
 
 ### POST `/terms/{id}/publish`
-- publica termo
+- publishes a term
 
 ### DELETE `/terms/{id}`
-- exclui draft
+- deletes a draft
 
 ### GET `/terms/acceptance-history`
-- consulta histórico recente de aceite
+- retrieves recent acceptance history
 
 ---
 
-## 12. Logs e Auditoria Inicial
+## 12. Initial Logs and Audit
 
-O sistema deve registrar, no mínimo:
+At minimum, the system must record:
 
-- criação de termo
-- edição de termo
-- publicação de termo
-- exclusão de draft
-- aceite de termo pelo usuário
+- term creation
+- term editing
+- term publication
+- draft deletion
+- term acceptance by the user
 
-### Regras de log
-- registrar ator
-- registrar ação
-- registrar entidade
-- registrar resultado
-- registrar data/hora
-- não expor indevidamente conteúdo sensível em logs auxiliares
-- preservar trilha de consentimento de forma append-only
-
----
-
-## 13. Critérios de Aceite
-
-- O sistema deve permitir criar termo em status draft.
-- O sistema deve permitir editar termo draft ou ativo.
-- O sistema deve permitir publicar termo.
-- O sistema deve inativar automaticamente a versão ativa anterior do mesmo tipo ao publicar nova versão.
-- O sistema deve listar termos por status.
-- O sistema deve permitir busca por tipo ou descrição.
-- Apenas drafts devem poder ser excluídos.
-- O sistema deve armazenar o texto completo da versão publicada.
-- O sistema deve exibir os termos ativos no fluxo de primeiro acesso.
-- O sistema deve registrar aceite vinculado ao usuário e à versão aceita.
-- O histórico de aceite deve ser preservado de forma imutável.
+### Logging Rules
+- record actor
+- record action
+- record entity
+- record result
+- record date/time
+- do not improperly expose sensitive content in support logs
+- preserve the consent trail in an append-only format
 
 ---
 
-## 14. Fora do Escopo Desta Etapa
+## 13. Acceptance Criteria
 
-- aprovação jurídica multi-etapa
-- assinatura digital avançada
-- portal de revogação pelo usuário final
-- painel completo de compliance
-- cláusulas opcionais com lógica avançada de jornada
-- automação jurídica de revisão documental
-
----
-
-## 15. Observações Técnicas Finais
-
-Esta história é a base documental da conformidade com LGPD no sistema.
-
-Ela deve garantir que:
-
-- os documentos legais sejam versionados corretamente
-- o conteúdo aceito pelo usuário possa ser recuperado e auditado
-- o sistema tenha fonte confiável para o fluxo de primeiro acesso
-- o histórico de consentimento não seja perdido nem adulterado
-
-A modelagem correta desta história é essencial para evitar retrabalho nas funcionalidades de LGPD da Sprint 3.
+- The system must allow creating a term in draft status.
+- The system must allow editing a draft or active term.
+- The system must allow publishing a term.
+- The system must automatically inactivate the previous active version of the same type when publishing a new one.
+- The system must list terms by status.
+- The system must allow search by type or description.
+- Only drafts must be deletable.
+- The system must store the full text of the published version.
+- The system must display active terms in the first access flow.
+- The system must record acceptance linked to the user and the accepted version.
+- Acceptance history must be preserved as an immutable record.
 
 ---
 
-## 16. Riscos Técnicos Conhecidos
+## 14. Out of Scope for This Stage
 
-- falta de versionamento correto pode inviabilizar prova de consentimento
-- edição inadequada de termo ativo pode comprometer rastreabilidade
-- ausência de imutabilidade no consentimento pode enfraquecer auditoria
-- mudança futura para modelagem por cláusula pode exigir migração estrutural
+- multi-step legal approval
+- advanced digital signature
+- end-user revocation portal
+- full compliance dashboard
+- optional clauses with advanced journey logic
+- automated legal review workflow
 
 ---
 
-## 17. Referência de Artefatos
+## 15. Final Technical Notes
 
-| Artefato | Tipo | Descrição | Link | Status |
+This story is the documentary foundation of LGPD compliance in the system.
+
+It must ensure that:
+
+- legal documents are properly versioned
+- accepted content can be retrieved and audited
+- the system has a reliable source for the first access flow
+- consent history is not lost or tampered with
+
+The proper modeling of this story is essential to avoid rework in the Sprint 3 LGPD-related functionalities.
+
+---
+
+## 16. Known Technical Risks
+
+- lack of proper versioning may prevent proof of consent
+- improper editing of active terms may compromise traceability
+- absence of immutable consent records may weaken auditability
+- future transition to clause-level modeling may require structural migration
+
+---
+
+## 17. Artifact References
+
+| Artifact | Type | Description | Link | Status |
 |---|---|---|---|---|
-| Tela de Gestão de Termos | UI | Listagem e administração de termos | _inserir link do artefato quando existir_ | Em definição |
-| Modal de Criação de Termo | UI | Cadastro de nova versão de termo | _inserir link do artefato quando existir_ | Em definição |
-| Modal de Edição de Termo | UI | Atualização de termo draft ou ativo | _inserir link do artefato quando existir_ | Em definição |
-| Histórico de Aceite | Funcionalidade | Registro auditável de consentimento | N/A | Em definição |
+| Terms Management Screen | UI | Listing and administration of terms | _insert artifact link when available_ | In definition |
+| Create Term Modal | UI | Registration of a new term version | _insert artifact link when available_ | In definition |
+| Edit Term Modal | UI | Update of a draft or active term | _insert artifact link when available_ | In definition |
+| Acceptance History | Functionality | Auditable consent record | N/A | In definition |
