@@ -1,17 +1,3 @@
-Sim. Do jeito que está, os requisitos estão muito curtos e alguns **não refletem mais o que vocês decidiram nas histórias**.
-
-Principalmente:
-- `RF06` está errado para o que vocês definiram depois
-- `RF07` está simples demais para cobrir login, primeiro acesso, termos e usuários
-- `RNF04` está genérico e parcialmente desalinhado com o uso real de ML
-- falta deixar **explícita a arquitetura com PostgreSQL + MongoDB**
-- falta deixar **LGPD em linguagem mais contratual**
-- falta refletir melhor a ideia de **ML para previsão de DEC/FEC**
-
-Abaixo está uma versão **refeita em português**, mais direta, mais completa e mais próxima de um documento contratual.
-
----
-
 # Requisitos Funcionais
 
 | ID | Requisito | Descrição |
