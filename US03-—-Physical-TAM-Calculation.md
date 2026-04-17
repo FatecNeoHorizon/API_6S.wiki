@@ -1,227 +1,227 @@
 ## 1. User Story
-As a commercial analyst, I want to calculate the physical TAM for sensor installation, to size the maximum universe of monitorable points in Brazil.
+As a commercial analyst, I want to calculate the physical TAM for sensor installation, in order to estimate the maximum universe of monitorable points in Brazil.
 
 ---
 
-## 2. Requirements Relacionados
+## 2. Related Requirements
 - RF04 — Physical TAM Calculation
 - RF01 — ETL Pipeline
 - RNF05 — Post-Load Consistency
 
 ---
 
-## 3. Objetivo Funcional
+## 3. Functional Objective
 
-Disponibilizar o cálculo do **TAM físico** da solução a partir da base analítica da ANEEL já tratada pelo pipeline de ETL, permitindo ao sistema informar o **total máximo de pontos tecnicamente monitoráveis** para instalação de sensores, sem considerar restrições comerciais, financeiras ou operacionais.
+Provide the calculation of the **physical TAM** based on the ANEEL analytical dataset already processed by the ETL pipeline, allowing the system to inform the **maximum number of technically monitorable points** for sensor installation, without considering commercial, financial or operational restrictions.
 
-Na primeira versão, o cálculo será implementado usando **conjunto elétrico como unidade base de monitorabilidade**, por ser a menor unidade analítica estável já disponível e consolidada na base atual do projeto.
+In the first version, the calculation will be implemented using the **electrical set (`conjunto elétrico`) as the base monitoring unit**, since it is the smallest stable analytical unit already available and consolidated in the current project dataset.
 
-A funcionalidade faz parte do bloco de **inteligência comercial da Sprint 2**, compondo uma das métricas concretas entregues para apoiar decisões de mercado da Tecsys.
-
----
-
-## 4. Interpretação Consolidada
-
-O cliente definiu que o TAM físico responde à pergunta:
-
-> “Onde o sensor poderia caber?”
-
-Isso significa que o indicador deve representar o universo técnico total de instalação possível, e não o mercado viável ou comercialmente acessível.
-
-Para a primeira entrega, o projeto adotará **conjunto elétrico** como **proxy técnico de ponto monitorável**. Essa decisão foi tomada para viabilizar a implementação com consistência sobre a base já disponível, evitando dependência imediata de modelagens mais complexas por trechos, subestações ou alimentadores.
-
-Do ponto de vista arquitetural, o cálculo utilizará exclusivamente **dados públicos operacionais da BDGD/ANEEL armazenados no MongoDB**, sem dependência de dados sensíveis ou qualquer interação com a camada de dados protegidos em PostgreSQL.
+This functionality is part of the **commercial intelligence scope of Sprint 2**, representing one of the concrete metrics delivered to support Tecsys market decisions.
 
 ---
 
-## 5. Escopo da Primeira Versão
+## 4. Consolidated Interpretation
 
-Esta versão do TAM físico contempla:
+The client defined that the physical TAM answers the question:
 
-- cálculo com base em **conjuntos elétricos únicos**
-- consolidação por **distribuidora**
-- exibição do **total geral**
-- exibição da **memória resumida do cálculo**
-- persistência do resultado agregado
-- recálculo sob demanda e após atualização da base
-- rastreabilidade por **lote de importação**
-- exibição da **data/hora da última carga** e do **identificador da versão do lote**, conforme RNF05
+> “Where could the sensor fit?”
 
-Esta versão **não contempla**:
+This means the indicator must represent the total technical installation universe, not the commercially viable or serviceable market.
 
-- TAM econômico
+For the first delivery, the project will adopt the **electrical set** as a **technical proxy for a monitorable point**. This decision was made to make the implementation feasible and consistent with the current available dataset, avoiding immediate dependency on more complex models based on segments, substations or feeders.
+
+From an architectural perspective, the calculation will use only **public operational BDGD/ANEEL data stored in MongoDB**, with no dependency on sensitive data or interaction with the protected PostgreSQL layer.
+
+---
+
+## 5. First Version Scope
+
+This version of the physical TAM includes:
+
+- calculation based on **unique electrical sets**
+- consolidation by **utility/distributor**
+- display of the **overall total**
+- display of a **summarized calculation memory**
+- persistence of the aggregated result
+- recalculation on demand and after data updates
+- traceability by **import batch**
+- display of the **last load date/time** and the **batch version identifier**, according to RNF05
+
+This version does **not** include:
+
+- economic TAM
 - SAM
-- ponderação por criticidade
-- dedução por viabilidade operacional
-- cálculo multi-granular por alimentador, trecho ou subestação
-- aplicação de filtros operacionais com `ARE_LOC`
-- aplicação de filtros por `network_type`
+- criticality weighting
+- deduction by operational feasibility
+- multi-granular calculation by feeder, segment or substation
+- operational filters using `ARE_LOC`
+- filters by `network_type`
 
 ---
 
-## 6. Regra de Negócio
+## 6. Business Rules
 
-- TAM representa o **universo técnico total possível**.
-- O cálculo não deve considerar:
-  - custo de sensor
-  - estratégia comercial
-  - restrições regulatórias
-  - priorização de mercado
-  - viabilidade de venda
-- A unidade institucional **distribuidora** não pode ser usada como unidade de contagem do TAM.
-- A unidade base da primeira versão é o **conjunto elétrico**.
-- Cada conjunto elétrico deve ser contado **uma única vez no total geral**.
-- Um conjunto elétrico deve estar vinculado a **uma distribuidora válida** para compor agregações por distribuidora.
-- Registros duplicados do mesmo conjunto elétrico devem ser desconsiderados no cálculo agregado.
-- Registros com campos complementares ausentes não invalidam automaticamente o conjunto, desde que `id_conjunto_eletrico` esteja presente e válido.
-- O resultado por distribuidora corresponde à contagem de conjuntos únicos associados àquela distribuidora.
-- O total geral corresponde à contagem global de conjuntos únicos após deduplicação.
-- O cálculo do TAM deve operar apenas sobre dados públicos da BDGD/ANEEL armazenados no MongoDB.
-- Dados sensíveis mantidos em PostgreSQL não participam da lógica de cálculo.
-- O campo `ARE_LOC`, preservado para uso futuro no SAM, não deve influenciar o TAM nesta versão.
-- O campo `network_type`, derivado no ETL, não deve ser usado como filtro obrigatório nesta primeira implementação do TAM.
+- TAM represents the **maximum possible technical universe**.
+- The calculation must not consider:
+  - sensor cost
+  - commercial strategy
+  - regulatory restrictions
+  - market prioritization
+  - sales feasibility
+- The institutional unit **utility/distributor** must not be used as the counting unit for TAM.
+- The base unit in the first version is the **electrical set**.
+- Each electrical set must be counted **only once in the overall total**.
+- An electrical set must be linked to a **valid utility/distributor** to compose utility-level aggregations.
+- Duplicate records of the same electrical set must be ignored in the aggregated calculation.
+- Records with missing complementary fields must not automatically invalidate the electrical set, as long as `id_conjunto_eletrico` is present and valid.
+- The result by utility/distributor corresponds to the count of unique electrical sets associated with that utility/distributor.
+- The overall total corresponds to the global count of unique electrical sets after deduplication.
+- The TAM calculation must operate only on public BDGD/ANEEL data stored in MongoDB.
+- Sensitive data stored in PostgreSQL does not participate in the calculation logic.
+- The `ARE_LOC` field, preserved for future SAM usage, must not influence TAM in this version.
+- The `network_type` field, derived during ETL, must not be used as a mandatory filter in this first TAM implementation.
 
 ---
 
-## 7. Definição Técnica do Cálculo
+## 7. Technical Definition of the Calculation
 
-### 7.1 Unidade de cálculo
-A unidade de cálculo da primeira versão será:
+### 7.1 Calculation Unit
+The calculation unit for the first version will be:
 
 - `id_conjunto_eletrico`
 
-### 7.2 Métrica principal
-A métrica principal será:
+### 7.2 Main Metric
+The main metric will be:
 
-- quantidade de conjuntos elétricos únicos
+- number of unique electrical sets
 
-### 7.3 Fórmula principal
+### 7.3 Main Formula
 ```text
 TAM_FISICO_TOTAL = COUNT(DISTINCT id_conjunto_eletrico)
 ```
 
-### 7.4 Fórmula por distribuidora
+### 7.4 Formula by Utility/Distributor
 ```text
 TAM_FISICO_POR_DISTRIBUIDORA =
 COUNT(DISTINCT id_conjunto_eletrico)
 GROUP BY distribuidora
 ```
 
-### 7.5 Condição mínima de elegibilidade do registro
-Um registro poderá compor o cálculo quando possuir, no mínimo:
+### 7.5 Minimum Record Eligibility Condition
+A record may compose the calculation when it has, at minimum:
 
-- `id_conjunto_eletrico` válido e não nulo
-- `distribuidora` válida para consolidação por distribuidora
+- a valid and non-null `id_conjunto_eletrico`
+- a valid `distribuidora` for utility-level aggregation
 
-### 7.6 Regras de deduplicação
-Caso existam múltiplas linhas para o mesmo `id_conjunto_eletrico`, o sistema deve considerar apenas **uma ocorrência lógica** no cálculo final.
+### 7.6 Deduplication Rules
+If there are multiple rows for the same `id_conjunto_eletrico`, the system must consider only **one logical occurrence** in the final calculation.
 
-A deduplicação deve ocorrer antes da agregação final, usando como chave mínima:
+Deduplication must occur before the final aggregation, using the minimum key:
 
 ```text
 id_conjunto_eletrico
 ```
 
-Caso a base tenha versões ou lotes múltiplos, deve ser considerado apenas o **lote ativo de referência** do cálculo.
+If the dataset contains multiple versions or batches, only the **active reference batch** must be considered for the calculation.
 
-### 7.7 Regra de rastreabilidade
-Cada cálculo deve estar associado a:
+### 7.7 Traceability Rule
+Each calculation must be associated with:
 
 - `lote_referencia`
 - `data_calculo`
 - `regra_calculo_versao`
 
-A mesma base e o mesmo lote devem produzir sempre o mesmo resultado.
+The same dataset and the same batch must always produce the same result.
 
 ---
 
-## 8. Premissas Técnicas do Cálculo
+## 8. Technical Assumptions for the Calculation
 
-- A base de entrada já passou por ETL e padronização.
-- O identificador do conjunto elétrico já está normalizado.
-- O cálculo será feito sobre a base analítica consolidada, e não sobre arquivos brutos da ANEEL.
-- O lote de referência do cálculo deve ser explícito.
-- O cálculo deve ser reprodutível: a mesma base e o mesmo lote devem gerar o mesmo resultado.
-- O processamento deve ser idempotente para o mesmo lote de dados.
-- A arquitetura do sistema separa responsabilidades entre bancos:
-  - `PostgreSQL` para dados sensíveis
-  - `MongoDB` para dados públicos BDGD/ANEEL
-- O cálculo do TAM físico deve ser executado apenas sobre coleções do MongoDB.
-- O backend será exposto via **FastAPI**, permitindo consumo por frontend React e documentação automática via Swagger.
-- O ETL segue o fluxo `extract → transform → load`, com logs por etapa e controle de versão por lote.
+- The input dataset has already gone through ETL and standardization.
+- The electrical set identifier has already been normalized.
+- The calculation will be performed on the consolidated analytical dataset, not on raw ANEEL files.
+- The reference batch must be explicit.
+- The calculation must be reproducible: the same dataset and the same batch must generate the same result.
+- The processing must be idempotent for the same data batch.
+- The system architecture separates responsibilities between databases:
+  - `PostgreSQL` for sensitive data
+  - `MongoDB` for public BDGD/ANEEL data
+- The physical TAM calculation must run only on MongoDB collections.
+- The backend will be exposed via **FastAPI**, allowing consumption by the React frontend and automatic Swagger documentation.
+- The ETL follows the `extract → transform → load` flow, with stage-level logs and batch version control.
 
 ---
 
-## 9. Lógica de Processamento
+## 9. Processing Logic
 
-O cálculo deverá seguir o fluxo abaixo:
+The calculation must follow the flow below:
 
-1. Ler a base analítica consolidada da ANEEL no MongoDB.
-2. Filtrar apenas os registros do lote de referência ativo.
-3. Selecionar os campos mínimos necessários:
+1. Read the consolidated ANEEL analytical dataset in MongoDB.
+2. Filter only the records from the active reference batch.
+3. Select the minimum required fields:
    - `id_conjunto_eletrico`
    - `distribuidora`
    - `estado`
    - `ano`
    - `lote_importacao`
-4. Eliminar registros sem `id_conjunto_eletrico`.
-5. Deduplicar os registros por `id_conjunto_eletrico`.
-6. Calcular o total geral de conjuntos únicos.
-7. Calcular a agregação por distribuidora.
-8. Persistir o resultado agregado em estrutura própria.
-9. Retornar os dados para consumo da API e do dashboard.
-10. Registrar metadados do cálculo:
-   - data/hora
-   - lote de referência
-   - filtros aplicados
-   - versão da regra de cálculo
-11. Disponibilizar para a interface:
-   - data/hora da última carga
-   - identificador da versão do lote
-   - memória resumida do cálculo
+4. Remove records without `id_conjunto_eletrico`.
+5. Deduplicate the records by `id_conjunto_eletrico`.
+6. Calculate the overall total of unique electrical sets.
+7. Calculate the aggregation by utility/distributor.
+8. Persist the aggregated result in its own structure.
+9. Return the data for API and dashboard consumption.
+10. Register calculation metadata:
+   - date/time
+   - reference batch
+   - applied filters
+   - calculation rule version
+11. Make available to the interface:
+   - last load date/time
+   - batch version identifier
+   - summarized calculation memory
 
 ---
 
-## 10. Fonte de Dados
+## 10. Data Source
 
-Os dados são provenientes da ANEEL e devem ser disponibilizados pela camada analítica após o ETL.
+The data comes from ANEEL and must be made available by the analytical layer after ETL.
 
-### Arquitetura de armazenamento
+### Storage Architecture
 - **MongoDB**:
-  - dados públicos BDGD/ANEEL
-  - base usada no cálculo do TAM
+  - public BDGD/ANEEL data
+  - dataset used for TAM calculation
 - **PostgreSQL**:
-  - credenciais de usuários
-  - perfis de acesso
-  - dados sensíveis sujeitos à LGPD
-  - não participa do cálculo do TAM
+  - user credentials
+  - access profiles
+  - sensitive data subject to LGPD
+  - does not participate in TAM calculation
 
-### Fontes lógicas utilizadas
-- base de indicadores por conjunto elétrico
-- base de relacionamento entre conjunto elétrico e distribuidora
-- metadados de lote/importação
-- coleção `municipalities` / `CONJ`, quando aplicável como base de agregação analítica
+### Logical Sources Used
+- analytical base of indicators by electrical set
+- relationship base between electrical set and utility/distributor
+- batch/import metadata
+- `municipalities` / `CONJ` collection, when applicable as an analytical aggregation basis
 
-### Campos mínimos esperados
+### Minimum Expected Fields
 - `id_conjunto_eletrico`
-- `nome_conjunto_eletrico` ou equivalente
+- `nome_conjunto_eletrico` or equivalent
 - `distribuidora`
 - `estado`
 - `ano`
 - `lote_importacao`
 - `data_referencia`
 
-### Observação
-Os campos `network_type` e `ARE_LOC`, preservados no ETL, devem permanecer disponíveis para evolução futura da análise, mas não fazem parte da lógica do TAM físico nesta primeira versão.
+### Note
+The `network_type` and `ARE_LOC` fields, preserved during ETL, must remain available for future analytical evolution, but they are not part of the physical TAM logic in this first version.
 
 ---
 
-## 11. Modelo de Dados
+## 11. Data Model
 
-### 11.1 Base Analítica de Entrada
-Tabela ou coleção analítica de referência para o cálculo.
+### 11.1 Input Analytical Base
+Table or analytical collection used as the reference for the calculation.
 
-#### Campos utilizados
+#### Fields Used
 - `id_conjunto_eletrico`
 - `nome_conjunto_eletrico`
 - `distribuidora`
@@ -229,12 +229,12 @@ Tabela ou coleção analítica de referência para o cálculo.
 - `ano`
 - `lote_importacao`
 - `data_referencia`
-- `ativo_calculo` ou indicador equivalente de lote válido
+- `ativo_calculo` or equivalent active-batch indicator
 
-### 11.2 Estrutura Agregada de Saída
-Tabela ou coleção de persistência do resultado consolidado do TAM.
+### 11.2 Aggregated Output Structure
+Table or collection used to persist the consolidated TAM result.
 
-#### Sugestão de estrutura: `indicadores_tam`
+#### Suggested Structure: `indicadores_tam`
 - `id`
 - `data_calculo`
 - `lote_referencia`
@@ -245,7 +245,7 @@ Tabela ou coleção de persistência do resultado consolidado do TAM.
 - `memoria_calculo`
 - `status_calculo`
 
-#### Sugestão de estrutura normalizada complementar: `indicadores_tam_distribuidora`
+#### Suggested Complementary Normalized Structure: `indicadores_tam_distribuidora`
 - `id`
 - `tam_id`
 - `distribuidora`
@@ -254,59 +254,59 @@ Tabela ou coleção de persistência do resultado consolidado do TAM.
 
 ---
 
-## 12. Persistência e Estratégia de Atualização
+## 12. Persistence and Update Strategy
 
-O resultado do TAM não deve ser recalculado em toda requisição de leitura se já houver resultado válido para o lote atual.
+The TAM result must not be recalculated on every read request if there is already a valid result for the current batch.
 
-### Estratégia recomendada
-- recálculo automático após carga concluída da base
-- persistência do agregado
-- leitura prioritária do agregado persistido
-- recálculo manual sob demanda via endpoint administrativo
+### Recommended Strategy
+- automatic recalculation after successful data load
+- persistence of the aggregated result
+- priority reading from the persisted aggregate
+- manual recalculation on demand via administrative endpoint
 
-### Vantagens
-- melhora de performance
-- previsibilidade de resultado
-- rastreabilidade
-- menor custo de processamento na camada de leitura
+### Advantages
+- improved performance
+- predictable results
+- traceability
+- lower processing cost in the read layer
 
-### Relação com RNF05
-Após nova carga de dados, o sistema deve:
-- recalcular o TAM quando necessário
-- atualizar a data/hora da última carga exibida
-- atualizar o identificador do lote de referência exibido na interface
+### Relationship with RNF05
+After a new data load, the system must:
+- recalculate TAM when necessary
+- update the displayed last load date/time
+- update the displayed reference batch identifier
 
 ---
 
 ## 13. Endpoints
 
 ### 13.1 GET `/analytics/tam`
-Retorna o último cálculo válido do TAM físico.
+Returns the latest valid physical TAM calculation.
 
-#### Resposta esperada
-- total geral
-- breakdown por distribuidora
-- data do cálculo
-- lote de referência
-- memória de cálculo
-- filtros disponíveis ou aplicados
-- data/hora da última carga
+#### Expected Response
+- overall total
+- breakdown by utility/distributor
+- calculation date
+- reference batch
+- calculation memory
+- available or applied filters
+- last load date/time
 
-#### Exemplo de resposta
+#### Example Response
 ```json
 {
   "total_tam_fisico": 1523,
   "data_calculo": "2026-04-16T10:30:00Z",
   "data_ultima_carga": "2026-04-16T09:45:00Z",
   "lote_referencia": "aneel_2026_q1",
-  "memoria_calculo": "TAM calculado com base na contagem de conjuntos elétricos únicos da base analítica ANEEL.",
+  "memoria_calculo": "TAM calculated based on the count of unique electrical sets in the ANEEL analytical dataset.",
   "por_distribuidora": [
     {
-      "distribuidora": "Distribuidora A",
+      "distribuidora": "Utility A",
       "total_conjuntos": 320
     },
     {
-      "distribuidora": "Distribuidora B",
+      "distribuidora": "Utility B",
       "total_conjuntos": 198
     }
   ]
@@ -314,9 +314,9 @@ Retorna o último cálculo válido do TAM físico.
 ```
 
 ### 13.2 POST `/analytics/tam/recalculate`
-Executa o recálculo do TAM físico para o lote atual ou para um lote informado.
+Executes the physical TAM recalculation for the current batch or for a given batch.
 
-#### Entrada opcional
+#### Optional Input
 ```json
 {
   "lote_referencia": "aneel_2026_q1",
@@ -326,155 +326,155 @@ Executa o recálculo do TAM físico para o lote atual ou para um lote informado.
 }
 ```
 
-#### Saída esperada
-- status da execução
-- data/hora do cálculo
-- lote utilizado
-- total recalculado
-- resumo da agregação
+#### Expected Output
+- execution status
+- calculation date/time
+- used batch
+- recalculated total
+- aggregation summary
 
 ---
 
-## 14. Requisitos Técnicos da API
+## 14. API Technical Requirements
 
-- O endpoint de leitura deve responder preferencialmente a partir da estrutura agregada persistida.
-- O endpoint de recálculo deve ser restrito a contexto administrativo ou interno.
-- O cálculo deve ser determinístico para o mesmo lote.
-- O recálculo não deve gerar duplicidade de agregados válidos para o mesmo lote e mesma regra.
-- O sistema deve registrar logs técnicos da execução.
-- O sistema deve permitir auditoria básica do lote utilizado.
-- O endpoint deve retornar erro claro quando não houver base processada disponível.
-- A API deve ser implementada em **FastAPI**.
-- A rota deve estar documentada automaticamente no Swagger/OpenAPI gerado pelo backend.
-- O cálculo deve operar sobre dados carregados no MongoDB, sem dependência da camada PostgreSQL.
+- The read endpoint must preferably respond from the persisted aggregated structure.
+- The recalculation endpoint must be restricted to administrative or internal context.
+- The calculation must be deterministic for the same batch.
+- Recalculation must not generate duplicated valid aggregates for the same batch and the same rule.
+- The system must record technical execution logs.
+- The system must allow basic auditing of the batch used.
+- The endpoint must return a clear error when no processed base is available.
+- The API must be implemented in **FastAPI**.
+- The route must be automatically documented in the backend Swagger/OpenAPI.
+- The calculation must operate on data loaded in MongoDB, without dependency on the PostgreSQL layer.
 
-### Erros esperados
-- `404` quando não existir cálculo disponível
-- `409` quando houver recálculo em andamento
-- `422` quando o lote informado for inválido
-- `500` em falha de processamento
-
----
-
-## 15. Estrutura de Apresentação
-
-Na primeira versão, o indicador de TAM físico será apresentado como **card no Dashboard principal da plataforma**, e não em uma tela exclusiva.
-
-### 15.1 Componentes previstos
-- card principal com total TAM físico
-- tooltip ou texto de ajuda com memória resumida do cálculo
-- indicador de data de atualização
-- indicador de lote de referência
-- possibilidade futura de detalhamento por distribuidora
-
-### 15.2 Comportamento esperado
-- o card deve exibir o total geral do TAM físico
-- o card deve apresentar a data ou lote de referência do cálculo
-- ao interagir com o card, o usuário poderá futuramente acessar uma visão detalhada, caso essa funcionalidade seja implementada
-- enquanto não houver tela dedicada, a visualização será resumida no dashboard
-
-### 15.3 Evolução prevista
-Em versões futuras, o indicador poderá evoluir para uma tela analítica própria com:
-- detalhamento por distribuidora
-- filtros
-- memória de cálculo expandida
-- exportação
+### Expected Errors
+- `404` when no calculation is available
+- `409` when recalculation is in progress
+- `422` when the informed batch is invalid
+- `500` in case of processing failure
 
 ---
 
-## 16. Memória de Cálculo
+## 15. Presentation Structure
 
-O sistema deve exibir de forma explícita:
+In the first version, the physical TAM indicator will be presented as a **card on the main platform dashboard**, and not as a dedicated screen.
 
-- definição do indicador
-- fórmula usada
-- data de execução
-- lote utilizado
-- regra de negócio aplicada
+### 15.1 Planned Components
+- main card with total physical TAM
+- tooltip or help text with summarized calculation memory
+- update date indicator
+- reference batch indicator
+- future possibility of utility/distributor detail view
 
-### Exemplo de texto
-> TAM físico calculado como a quantidade de conjuntos elétricos únicos da base analítica da ANEEL, considerando o lote de referência processado e sem aplicação de filtros comerciais ou financeiros.
+### 15.2 Expected Behavior
+- the card must display the overall physical TAM total
+- the card must display the calculation date or reference batch
+- when interacting with the card, the user may in the future access a detailed view if such functionality is implemented
+- while no dedicated screen exists, the visualization must remain summarized on the dashboard
 
-### Observação
-O sistema não exibirá valor financeiro do TAM nesta versão, pois o cliente não forneceu o valor unitário do sensor.
-
----
-
-## 17. Critérios de Aceite
-
-- O sistema deve calcular o TAM como a contagem de conjuntos elétricos únicos.
-- O sistema deve garantir que cada conjunto elétrico seja contado apenas uma vez no total geral.
-- O cálculo deve usar `id_conjunto_eletrico` como chave de deduplicação.
-- O sistema deve consolidar o resultado por distribuidora.
-- O sistema deve exibir o total geral do TAM físico.
-- O sistema deve persistir o resultado em estrutura agregada.
-- O cálculo deve ser executado após atualização da base ou sob demanda.
-- O sistema deve registrar lote e data do cálculo.
-- O sistema deve exibir a data/hora da última carga e o identificador do lote.
-- O endpoint de leitura deve retornar a memória de cálculo.
-- O endpoint de recálculo deve permitir reprocessamento controlado.
-- Filtros devem impactar corretamente os resultados exibidos.
-- O sistema não deve considerar custo de sensor no cálculo.
-- O sistema não deve usar distribuidora como unidade de contagem do TAM.
-- Registros duplicados não devem inflar o indicador.
-- Registros com dados complementares ausentes podem ser considerados, desde que tenham `id_conjunto_eletrico` válido.
-- O cálculo deve usar apenas dados públicos operacionais armazenados no MongoDB.
-- A API deve estar disponível via FastAPI com documentação automática.
+### 15.3 Planned Evolution
+In future versions, the indicator may evolve into a dedicated analytical screen with:
+- detail by utility/distributor
+- filters
+- expanded calculation memory
+- export
 
 ---
 
-## 18. Decisões Consolidadas do Cliente
+## 16. Calculation Memory
 
-- TAM responde à pergunta: “onde o sensor poderia caber?”
-- O cálculo não deve usar distribuidoras como unidade de medida.
-- O projeto pode usar conjunto elétrico como proxy inicial de ponto monitorável.
-- O valor financeiro não será calculado nesta versão.
+The system must explicitly display:
 
----
+- indicator definition
+- formula used
+- execution date
+- used batch
+- applied business rule
 
-## 19. Riscos Técnicos Conhecidos
+### Example Text
+> Physical TAM calculated as the number of unique electrical sets in the ANEEL analytical dataset, considering the processed reference batch and without applying commercial or financial filters.
 
-- conjunto elétrico é um proxy analítico, não a unidade física ideal final de instalação
-- mudanças futuras de granularidade podem exigir revisão da fórmula
-- inconsistências de cadastro entre lotes podem afetar deduplicação
-- bases incompletas podem reduzir a cobertura do indicador, mesmo sem invalidar o cálculo
-
----
-
-## 20. Evolução Futura
-
-Evoluções previstas para versões posteriores:
-
-- cálculo por alimentador
-- cálculo por subestação
-- cálculo por trecho de rede
-- composição híbrida multi-granular
-- TAM econômico
-- comparação TAM x SAM
-- regras de elegibilidade mais refinadas por tecnologia de sensor
-- uso futuro de `ARE_LOC` como filtro operacional no SAM
-- uso futuro de `network_type` para segmentação analítica
+### Note
+The system will not display the financial value of TAM in this version, since the client did not provide the sensor unit cost.
 
 ---
 
-## 21. Observações Técnicas Finais
+## 17. Acceptance Criteria
 
-A escolha de `conjunto elétrico` nesta versão foi adotada por três razões principais:
-
-- reduzir complexidade de implementação
-- garantir entrega dentro da sprint
-- manter aderência à base analítica já disponível no projeto
-
-Essa abordagem permite uma primeira entrega tecnicamente consistente, com rastreabilidade, persistência e capacidade de evolução futura para unidades físicas mais próximas da instalação real dos sensores.
-
-A separação arquitetural entre **MongoDB** para dados públicos operacionais e **PostgreSQL** para dados sensíveis reduz acoplamento indevido, simplifica conformidade com LGPD e deixa explícito que o cálculo do TAM pertence exclusivamente à camada analítica pública.
+- The system must calculate TAM as the count of unique electrical sets.
+- The system must ensure that each electrical set is counted only once in the overall total.
+- The calculation must use `id_conjunto_eletrico` as the deduplication key.
+- The system must consolidate the result by utility/distributor.
+- The system must display the overall physical TAM total.
+- The system must persist the result in an aggregated structure.
+- The calculation must run after dataset updates or on demand.
+- The system must register the batch and calculation date.
+- The system must display the last load date/time and the batch identifier.
+- The read endpoint must return the calculation memory.
+- The recalculation endpoint must allow controlled reprocessing.
+- Filters must correctly affect the displayed results.
+- The system must not consider sensor cost in the calculation.
+- The system must not use utility/distributor as the TAM counting unit.
+- Duplicate records must not inflate the indicator.
+- Records with missing complementary fields may still be considered as long as they contain a valid `id_conjunto_eletrico`.
+- The calculation must use only public operational data stored in MongoDB.
+- The API must be available through FastAPI with automatic documentation.
 
 ---
 
-## 22. Referência de Artefatos
+## 18. Consolidated Client Decisions
 
-| Artefato | Descrição | Link | Status |
+- TAM answers the question: “Where could the sensor fit?”
+- The calculation must not use utilities/distributors as the measurement unit.
+- The project may use the electrical set as the initial proxy for a monitorable point.
+- The financial value will not be calculated in this version.
+
+---
+
+## 19. Known Technical Risks
+
+- the electrical set is an analytical proxy, not the final ideal physical installation unit
+- future changes in granularity may require revision of the formula
+- registration inconsistencies across batches may affect deduplication
+- incomplete datasets may reduce indicator coverage without invalidating the calculation
+
+---
+
+## 20. Future Evolution
+
+Planned future evolutions:
+
+- calculation by feeder
+- calculation by substation
+- calculation by network segment
+- hybrid multi-granular composition
+- economic TAM
+- TAM versus SAM comparison
+- more refined eligibility rules by sensor technology
+- future use of `ARE_LOC` as an operational filter in SAM
+- future use of `network_type` for analytical segmentation
+
+---
+
+## 21. Final Technical Notes
+
+The choice of `electrical set` in this version was adopted for three main reasons:
+
+- reducing implementation complexity
+- ensuring delivery within the sprint
+- maintaining adherence to the analytical dataset already available in the project
+
+This approach enables a technically consistent first delivery, with traceability, persistence and future evolution capability toward physical units closer to the real installation points of the sensors.
+
+The architectural separation between **MongoDB** for public operational data and **PostgreSQL** for sensitive data reduces improper coupling, simplifies LGPD compliance and makes it explicit that TAM calculation belongs exclusively to the public analytical layer.
+
+---
+
+## 22. Artifact References
+
+| Artifact | Description | Link | Status |
 |---|---|---|---|
-| Dashboard principal | Contexto de exibição do card de TAM físico | _inserir link do artefato quando existir_ | Em definição |
-| Card TAM no Dashboard | Exibição resumida do indicador TAM físico | N/A | Ainda não desenhado |
-| Tela detalhada de TAM | Visão analítica futura do indicador | N/A | Não definida |
+| Main Dashboard | Context where the physical TAM card will be displayed | _insert artifact link when available_ | In definition |
+| TAM Card on Dashboard | Summarized display of the physical TAM indicator | N/A | Not yet designed |
+| Detailed TAM Screen | Future analytical view of the indicator | N/A | Not defined |
