@@ -1,200 +1,204 @@
 ## 1. User Story
-As an administrator, I want the system to register essential consent, access and administrative events, so that the platform starts complying with LGPD traceability and audit requirements.
+As an administrator, I want the system to register essential consent, access and administrative events, so that the platform begins complying with LGPD traceability and audit requirements.
 
 ---
 
-## 2. Requirements Relacionados
-- RF10 — LGPD Compliance
-- RF07 — User and Profile Management
+## 2. Related Requirements
+- RF10 — LGPD Compliance and Consent Management
+- RF07 — User, Profile, Login and First Access Management
+- RF11 — Dual-Database Storage Architecture
+- RF12 — Terms, Policies and Acceptance History Management
+- RNF06 — Security and Protection of Sensitive Data
+- RNF07 — Auditability and Immutability of Sensitive Records
 
 ---
 
-## 3. Objetivo Funcional
+## 3. Functional Objective
 
-Implementar a base inicial de conformidade com LGPD para autenticação, consentimento, rastreabilidade e proteção de dados sensíveis, garantindo que os principais eventos da camada sensível da aplicação sejam registrados de forma segura, auditável e consistente com a legislação.
+Implement the initial LGPD compliance foundation for authentication, consent, traceability and protection of sensitive data, ensuring that the main events of the application’s sensitive layer are recorded in a secure, auditable and legally consistent manner.
 
-Esta história cobre:
+This story covers:
 
-- registros mínimos de auditoria
-- rastreabilidade de login
-- rastreabilidade de aceite de termos
-- rastreabilidade de ações administrativas críticas
-- proteção de campos sensíveis em logs
-- preparação para direitos do titular e compliance futuro
+- minimum audit records
+- login traceability
+- terms acceptance traceability
+- traceability of critical administrative actions
+- protection of sensitive fields in logs
+- preparation for future data subject rights and broader compliance
 
-A funcionalidade deve servir como fundação para aprofundamento da LGPD na Sprint 3.
-
----
-
-## 4. Interpretação Consolidada
-
-Esta história não representa ainda a conformidade total com LGPD, mas sim a **base estrutural mínima** para garantir que a aplicação já opere com princípios de:
-
-- segurança
-- prevenção
-- transparência
-- responsabilização
-- rastreabilidade
-
-Com a arquitetura já definida, a aplicação possui uma separação clara entre:
-
-- **PostgreSQL** para dados sensíveis
-- **MongoDB** para dados públicos da ANEEL/BDGD
-
-Isso reduz a superfície de risco e facilita a implantação das regras iniciais de compliance.
-
-A funcionalidade deve assegurar que eventos relacionados a dados sensíveis sejam rastreáveis e não possam ser adulterados de forma indevida.
+This functionality must serve as the foundation for deeper LGPD implementation in Sprint 3.
 
 ---
 
-## 5. Escopo da Primeira Versão
+## 4. Consolidated Interpretation
 
-Esta versão contempla:
+This story does not yet represent full LGPD compliance, but rather the **minimum structural foundation** required for the application to already operate according to principles of:
 
-- registro de logs básicos de autenticação
-- registro de aceite de termos
-- registro de ações administrativas críticas
-- proteção de dados pessoais em logs
-- separação arquitetural entre dados públicos e dados sensíveis
-- retenção inicial e preservação de trilha de auditoria
-- preparação estrutural para anonimização e revogação futura
+- security
+- prevention
+- transparency
+- accountability
+- traceability
 
-Esta versão **não contempla**:
+With the architecture already defined, the application has a clear separation between:
 
-- painel completo de LGPD
-- gestão completa dos direitos do titular pela interface
-- automação completa de revogação e portabilidade
-- ROPA completo com interface operacional
-- auditoria de todos os eventos do sistema
-- criptografia avançada customizada fora do padrão definido pela arquitetura
+- **PostgreSQL** for sensitive data
+- **MongoDB** for public ANEEL/BDGD data
+
+This reduces the risk surface and makes it easier to implement the initial compliance rules.
+
+The functionality must ensure that events related to sensitive data are traceable and cannot be improperly tampered with.
 
 ---
 
-## 6. Regras de Negócio
+## 5. First Version Scope
 
-- Toda ação relevante sobre dados sensíveis deve ser registrada.
-- O sistema deve registrar no mínimo:
+This version includes:
+
+- registration of basic authentication logs
+- registration of terms acceptance events
+- registration of critical administrative actions
+- protection of personal data in logs
+- architectural separation between public and sensitive data
+- initial retention and preservation of the audit trail
+- structural preparation for future anonymization and consent revocation
+
+This version does **not** include:
+
+- full LGPD dashboard
+- complete data subject rights management through the interface
+- full revocation and portability automation
+- full ROPA with operational interface
+- audit of every system event
+- advanced custom encryption outside the architectural standard
+
+---
+
+## 6. Business Rules
+
+- Every relevant action involving sensitive data must be recorded.
+- At minimum, the system must register:
   - login
-  - falha de autenticação relevante
-  - aceite de termos
-  - criação de usuário
-  - edição de usuário
-  - alteração de status
-  - remoção lógica/anônima
-  - criação e publicação de termos
-- Logs devem conter:
-  - ator
-  - ação
-  - entidade
-  - identificador da entidade
-  - resultado
-  - data/hora
-- O histórico de consentimento deve ser imutável.
-- Os logs de auditoria não devem ser alterados retroativamente.
-- Dados sensíveis não devem ser expostos em texto puro nos logs.
-- A retenção de logs deve seguir a política mínima definida pela equipe e pela arquitetura.
-- O sistema deve preparar suporte futuro aos direitos previstos no Art. 18 da LGPD.
+  - relevant authentication failure
+  - terms acceptance
+  - user creation
+  - user editing
+  - status change
+  - logical/anonymized deletion
+  - term creation and publication
+- Logs must contain:
+  - actor
+  - action
+  - entity
+  - entity identifier
+  - result
+  - date/time
+- Consent history must be immutable.
+- Audit logs must not be retroactively changed.
+- Sensitive data must not be exposed in plain text in logs.
+- Log retention must follow the minimum policy defined by the team and the architecture.
+- The system must prepare future support for the rights provided in Article 18 of the LGPD.
 
 ---
 
-## 7. Regras de LGPD Aplicáveis
+## 7. Applicable LGPD Rules
 
-A implementação deve refletir os princípios do Art. 6 da LGPD:
+The implementation must reflect the principles of Article 6 of the LGPD:
 
-- finalidade
-- adequação
-- necessidade
-- livre acesso
-- qualidade dos dados
-- transparência
-- segurança
-- prevenção
-- não discriminação
-- responsabilização
+- purpose limitation
+- adequacy
+- necessity
+- free access
+- data quality
+- transparency
+- security
+- prevention
+- non-discrimination
+- accountability
 
-### Aplicações práticas nesta história
-- dados coletados apenas para autenticação e controle de acesso
-- armazenamento apenas dos campos necessários
-- dados reais apenas em produção
-- dados sintéticos em desenvolvimento/homologação
-- consentimento registrado de forma imutável
-- logs sensíveis protegidos
-- rastreabilidade mínima garantida
-
----
-
-## 8. Direitos do Titular Preparados por Esta História
-
-A história deve preparar a base para suportar futuramente:
-
-- acesso aos próprios dados
-- correção de dados
-- anonimização/exclusão lógica
-- revogação de consentimento
-- informação sobre políticas aceitas
-- exportação por camada de aplicação
-
-### Observação
-Nem todos esses fluxos precisam estar expostos em tela nesta sprint, mas a modelagem e os registros devem deixar esse caminho preparado.
+### Practical Applications in This Story
+- data is collected only for authentication and access control
+- only necessary fields are stored
+- real data exists only in production
+- synthetic data must be used in development/homologation
+- consent is recorded in an immutable manner
+- sensitive logs are protected
+- minimum traceability is guaranteed
 
 ---
 
-## 9. Definição Técnica
+## 8. Data Subject Rights Prepared by This Story
 
-### 9.1 Separação entre bancos
+This story must prepare the foundation for future support of:
+
+- access to one’s own data
+- correction of personal data
+- anonymization/logical deletion
+- consent revocation
+- information about accepted policies
+- export through the application layer
+
+### Note
+Not all these flows need to be exposed in the UI in this sprint, but the model and records must leave this path prepared.
+
+---
+
+## 9. Technical Definition
+
+### 9.1 Database Separation
 - `PostgreSQL`:
-  - usuários
-  - credenciais
-  - consentimentos
-  - logs sensíveis
-  - políticas e versões
+  - users
+  - credentials
+  - consents
+  - sensitive logs
+  - policies and versions
 - `MongoDB`:
-  - dados públicos da ANEEL/BDGD
+  - public ANEEL/BDGD data
 
-### 9.2 Consentimento
-O consentimento deve ser registrado como evento imutável.
+### 9.2 Consent
+Consent must be recorded as an immutable event.
 
-Estruturas previstas:
-- versão da política
-- cláusulas da política, quando aplicável
-- log de consentimento
+Planned structures:
+- policy version
+- policy clauses, when applicable
+- consent log
 
-### 9.3 Proteção de campos sensíveis
-Campos sensíveis devem seguir a estratégia definida pela arquitetura:
+### 9.3 Sensitive Field Protection
+Sensitive fields must follow the protection strategy defined by the architecture:
 
 - `PASSWORD_HASH`:
-  - hash seguro
-  - nunca em texto puro
+  - secure hash
+  - never stored in plain text
 - `EMAIL_ENC`:
-  - valor protegido/criptografado
+  - protected/encrypted value
 - `EMAIL_HASH`:
-  - busca sem exposição do valor
+  - lookup without exposing the value
 - `SOURCE_IP`:
-  - mascarado
-- `DETAILS` em logs:
-  - protegido/criptografado, quando aplicável
+  - masked
+- `DETAILS` in logs:
+  - protected/encrypted, when applicable
 
-### 9.4 Audit trail
-Toda trilha de auditoria deve registrar:
+### 9.4 Audit Trail
+Every audit trail record must contain:
 
-- quem executou a ação
-- qual ação foi feita
-- qual entidade foi afetada
-- qual resultado ocorreu
-- quando ocorreu
-- de onde ocorreu, quando aplicável
+- who performed the action
+- what action was performed
+- which entity was affected
+- what result occurred
+- when it happened
+- where it happened from, when applicable
 
-### 9.5 Imutabilidade
-- logs devem ser tratados como append-only
-- consentimentos devem ser append-only
-- atualizações e exclusões em estruturas de auditoria devem ser bloqueadas ou evitadas pela regra de implementação
+### 9.5 Immutability
+- logs must be treated as append-only
+- consent records must be append-only
+- updates and deletions in audit structures must be blocked or avoided by implementation rules
 
 ---
 
-## 10. Estruturas de Dados Sugeridas
+## 10. Suggested Data Structures
 
 ### 10.1 `TB_LOG`
-Campos mínimos:
+Minimum fields:
 - `ID`
 - `USER_ID`
 - `ACTION`
@@ -207,7 +211,7 @@ Campos mínimos:
 - `CREATED_AT`
 
 ### 10.2 `TB_POLICY_VERSION`
-Campos mínimos:
+Minimum fields:
 - `ID`
 - `POLICY_TYPE`
 - `VERSION`
@@ -216,7 +220,7 @@ Campos mínimos:
 - `CREATED_AT`
 
 ### 10.3 `TB_POLICY_CLAUSE`
-Campos mínimos:
+Minimum fields:
 - `ID`
 - `POLICY_VERSION_ID`
 - `CLAUSE_CODE`
@@ -224,110 +228,110 @@ Campos mínimos:
 - `MANDATORY`
 
 ### 10.4 `TB_CONSENT_LOG`
-Campos mínimos:
+Minimum fields:
 - `ID`
 - `USER_ID`
 - `POLICY_VERSION_ID`
-- `CLAUSE_ID`, quando aplicável
+- `CLAUSE_ID`, when applicable
 - `ACTION_TYPE` (`ACCEPTANCE` / `REVOCATION`)
 - `SOURCE_IP`
 - `CREATED_AT`
 
 ---
 
-## 11. Lógica de Processamento
+## 11. Processing Logic
 
-1. Identificar ação sensível executada pelo sistema.
-2. Coletar os metadados mínimos do evento.
-3. Aplicar proteção aos campos sensíveis:
-   - mascaramento
-   - criptografia, quando aplicável
-4. Persistir o evento em estrutura append-only.
-5. Garantir que o evento permaneça disponível para rastreabilidade futura.
-6. No caso de consentimento:
-   - registrar novo evento sem alterar histórico anterior
-7. No caso de exclusão lógica:
-   - registrar a operação e manter referência técnica ao usuário
+1. Identify the sensitive action executed by the system.
+2. Collect the minimum event metadata.
+3. Apply protection to sensitive fields:
+   - masking
+   - encryption, when applicable
+4. Persist the event in an append-only structure.
+5. Ensure that the event remains available for future traceability.
+6. In the case of consent:
+   - register a new event without modifying previous history
+7. In the case of logical deletion:
+   - register the operation and preserve the technical reference to the user
 
 ---
 
-## 12. Endpoints ou Serviços Relacionados
+## 12. Related Endpoints or Services
 
-Esta história pode ser implementada majoritariamente como suporte transversal, mas alguns endpoints/serviços podem existir.
+This story may be implemented mostly as a transversal support layer, but some endpoints/services may exist.
 
-### Serviços esperados
-- serviço de auditoria de eventos
-- serviço de registro de consentimento
-- serviço de anonimização lógica
-- serviço de recuperação de histórico de aceite, quando necessário
+### Expected Services
+- audit event service
+- consent recording service
+- logical anonymization service
+- acceptance history retrieval service, when needed
 
-### Endpoints possíveis
+### Possible Endpoints
 ### GET `/audit/logs`
-- consulta logs administrativos, se exposto nesta etapa
+- retrieves administrative logs, if exposed in this stage
 
 ### GET `/terms/acceptance-history`
-- histórico de aceite
+- acceptance history
 
 ### POST `/privacy/anonymize-user`
-- anonimização lógica de usuário, se implementado já nesta fase
+- logical user anonymization, if implemented at this stage
 
 ---
 
-## 13. Critérios de Aceite
+## 13. Acceptance Criteria
 
-- O sistema deve registrar eventos mínimos de login.
-- O sistema deve registrar eventos mínimos de aceite de termos.
-- O sistema deve registrar ações administrativas críticas.
-- Os logs devem conter ator, ação, entidade, resultado e data/hora.
-- O sistema não deve expor senha em logs.
-- O sistema deve mascarar ou proteger campos sensíveis em logs.
-- O histórico de consentimento deve ser imutável.
-- Os logs de auditoria devem ser append-only.
-- Dados reais devem permanecer restritos ao ambiente de produção.
-- O sistema deve preparar a base para anonimização e revogação futura.
-- O sistema deve manter separação entre dados públicos e dados sensíveis.
-
----
-
-## 14. Fora do Escopo Desta Etapa
-
-- painel completo de compliance
-- fluxo completo de solicitação do titular
-- portabilidade automatizada
-- revogação via interface final do usuário
-- anonimização em massa com workflow completo
-- dashboard jurídico/administrativo avançado
+- The system must register minimum login events.
+- The system must register minimum terms acceptance events.
+- The system must register critical administrative actions.
+- Logs must contain actor, action, entity, result and date/time.
+- The system must not expose passwords in logs.
+- The system must mask or protect sensitive fields in logs.
+- Consent history must be immutable.
+- Audit logs must be append-only.
+- Real personal data must remain restricted to the production environment.
+- The system must prepare the foundation for future anonymization and revocation.
+- The system must maintain separation between public and sensitive data.
 
 ---
 
-## 15. Observações Técnicas Finais
+## 14. Out of Scope for This Stage
 
-Esta história deve ser tratada como uma funcionalidade transversal de infraestrutura e governança, não apenas como uma tela.
-
-Seu papel é garantir que a aplicação já nasça com:
-
-- separação correta de dados
-- trilha mínima de auditoria
-- preservação de consentimento
-- base de compliance coerente com a LGPD
-
-Ela prepara a plataforma para a Sprint 3, onde os temas de privacidade, retenção, exclusão e transparência poderão ser aprofundados.
+- full compliance dashboard
+- full data subject request workflow
+- automated portability
+- revocation through the final user interface
+- bulk anonymization with complete workflow
+- advanced legal/administrative dashboard
 
 ---
 
-## 16. Riscos Técnicos Conhecidos
+## 15. Final Technical Notes
 
-- ausência de append-only real pode comprometer auditoria
-- proteção insuficiente de campos sensíveis pode ferir compliance
-- inconsistência entre consentimento e versão de política pode gerar risco jurídico
-- falta de separação clara entre ambientes pode expor dados reais fora de produção
+This story must be treated as a transversal infrastructure and governance functionality, not merely as a screen.
+
+Its role is to ensure that the application already starts with:
+
+- correct data separation
+- minimum audit trail
+- preserved consent history
+- a compliance foundation consistent with LGPD
+
+It prepares the platform for Sprint 3, where privacy, retention, deletion and transparency topics can be further expanded.
 
 ---
 
-## 17. Referência de Artefatos
+## 16. Known Technical Risks
 
-| Artefato | Tipo | Descrição | Link | Status |
+- absence of real append-only enforcement may compromise auditability
+- insufficient protection of sensitive fields may break compliance
+- inconsistency between consent and policy version may create legal risk
+- lack of clear environment separation may expose real data outside production
+
+---
+
+## 17. Artifact References
+
+| Artifact | Type | Description | Link | Status |
 |---|---|---|---|---|
-| Documentação de LGPD Compliance | Documentação | Regras de proteção, consentimento, auditoria e separação de ambientes | _inserir link do documento quando existir_ | Base validada |
-| Estrutura de logs sensíveis | Arquitetura | Modelo inicial de trilha de auditoria | N/A | Em definição |
-| Estrutura de consentimento | Arquitetura | Modelo de versionamento e aceite de políticas | N/A | Em definição |
+| LGPD Compliance Documentation | Documentation | Rules for protection, consent, audit and environment separation | _insert document link when available_ | Validated foundation |
+| Sensitive Logs Structure | Architecture | Initial audit trail model | N/A | In definition |
+| Consent Structure | Architecture | Policy versioning and acceptance model | N/A | In definition |
