@@ -3,301 +3,303 @@ As a registered user, I want to log into the platform and complete my first acce
 
 ---
 
-## 2. Requirements Relacionados
-- RF07 — User and Profile Management
-- RF10 — LGPD Compliance
+## 2. Related Requirements
+- RF07 — User, Profile, Login and First Access Management
+- RF10 — LGPD Compliance and Consent Management
 - RNF02 — Application Startup and Stability
+- RNF06 — Security and Protection of Sensitive Data
+- RNF07 — Auditability and Immutability of Sensitive Records
 
 ---
 
-## 3. Objetivo Funcional
+## 3. Functional Objective
 
-Permitir que usuários previamente cadastrados acessem a plataforma por meio de autenticação e concluam o fluxo de primeiro acesso, definindo senha e aceitando os termos obrigatórios antes de entrar no sistema.
+Allow previously registered users to access the platform through authentication and complete the first access flow by defining a password and accepting the mandatory legal terms before entering the system.
 
-Esta história cobre:
+This story covers:
 
-- tela de login
-- backend de login
-- fluxo de primeiro acesso
-- definição de senha
-- aceite obrigatório dos termos ativos
-- registro de consentimento
-- redirecionamento ao dashboard após conclusão
-
----
-
-## 4. Interpretação Consolidada
-
-Esta funcionalidade representa a porta de entrada da camada sensível da aplicação, sendo responsável por autenticação, ativação inicial da conta e registro de consentimento do usuário.
-
-Além de permitir acesso ao sistema, o fluxo de primeiro acesso inicia a base de conformidade com LGPD, pois:
-
-- coleta apenas os dados mínimos necessários
-- exige aceite explícito dos documentos obrigatórios
-- registra consentimento com rastreabilidade
-- protege credenciais e dados pessoais em PostgreSQL
-
-A funcionalidade deve operar exclusivamente sobre a camada de dados sensíveis, separada da base pública da ANEEL/BDGD.
+- login screen
+- login backend
+- first access flow
+- password definition
+- mandatory acceptance of active terms
+- consent recording
+- redirection to the dashboard after completion
 
 ---
 
-## 5. Escopo da Primeira Versão
+## 4. Consolidated Interpretation
 
-Esta versão contempla:
+This functionality represents the entry point to the application's sensitive data layer, being responsible for authentication, initial account activation and user consent recording.
 
-- login com email e senha
-- validação de credenciais em PostgreSQL
-- fluxo de primeiro acesso para usuários pendentes
-- definição de senha com regras mínimas
-- aceite obrigatório dos termos ativos
-- registro de data/hora do aceite
-- redirecionamento ao dashboard após conclusão
+In addition to enabling system access, the first access flow establishes the initial LGPD compliance foundation because it:
 
-Esta versão **não contempla**:
+- collects only the minimum necessary data
+- requires explicit acceptance of mandatory documents
+- records consent with traceability
+- protects credentials and personal data in PostgreSQL
+
+This functionality must operate exclusively on the sensitive data layer, separated from the public ANEEL/BDGD data layer.
+
+---
+
+## 5. First Version Scope
+
+This version includes:
+
+- login with email and password
+- credential validation in PostgreSQL
+- first access flow for pending users
+- password definition with minimum requirements
+- mandatory acceptance of active terms
+- acceptance timestamp recording
+- redirection to the dashboard after completion
+
+This version does **not** include:
 
 - MFA
 - SSO
-- recuperação completa de senha
-- política avançada de sessão
-- gestão avançada de revogação de consentimento pelo usuário final
+- full password recovery flow
+- advanced session policy
+- advanced end-user consent revocation management
 
 ---
 
-## 6. Regras de Negócio
+## 6. Business Rules
 
-- O login deve validar credenciais exclusivamente em PostgreSQL.
-- Se o usuário estiver em primeiro acesso, deve ser redirecionado para `/first-access`.
-- O usuário só poderá acessar o sistema após:
-  - definir senha válida
-  - aceitar os termos obrigatórios ativos
-- A senha deve ser armazenada apenas como hash seguro.
-- O algoritmo de hash deve seguir a política definida pela arquitetura, preferencialmente `Argon2id`.
-- A senha nunca pode ser armazenada em texto puro.
-- O aceite dos termos deve ser registrado com:
-  - usuário
-  - versão do termo/política
-  - data/hora
-  - tipo de documento
-- O consentimento deve ser armazenado como evento imutável.
-- O histórico de consentimento não deve ser sobrescrito nem apagado.
-- Se houver modelagem por cláusula, o aceite deve respeitar a granularidade prevista.
-- O usuário deve ser redirecionado ao dashboard após completar o onboarding.
+- Login must validate credentials exclusively in PostgreSQL.
+- If the user is in first access status, they must be redirected to `/first-access`.
+- The user may only access the system after:
+  - defining a valid password
+  - accepting the active mandatory terms
+- The password must be stored only as a secure hash.
+- The hashing algorithm must follow the architectural policy, preferably `Argon2id`.
+- The password must never be stored in plain text.
+- Acceptance of terms must be recorded with:
+  - user
+  - term/policy version
+  - date/time
+  - document type
+- Consent must be stored as an immutable event.
+- Consent history must not be overwritten or deleted.
+- If clause-level modeling is adopted, acceptance must respect the defined granularity.
+- The user must be redirected to the dashboard after completing onboarding.
 
 ---
 
-## 7. Regras de LGPD Aplicáveis
+## 7. Applicable LGPD Rules
 
-- O sistema deve seguir os princípios de:
-  - finalidade
-  - adequação
-  - necessidade
-  - transparência
-  - segurança
-  - responsabilização
-- Apenas os dados mínimos necessários devem ser usados para autenticação:
-  - nome
+- The system must follow the principles of:
+  - purpose limitation
+  - adequacy
+  - necessity
+  - transparency
+  - security
+  - accountability
+- Only the minimum necessary data must be used for authentication:
+  - full name
   - email
-  - senha
-  - perfil
-- Dados pessoais e credenciais devem permanecer exclusivamente em PostgreSQL.
-- O consentimento deve ser explícito para os documentos obrigatórios.
-- O histórico de consentimento deve ser preservado para prova futura.
-- Nenhum dado sensível deve ser exposto em logs em texto claro.
-- O email deve seguir a estratégia de proteção definida pela arquitetura:
-  - valor protegido/criptografado para uso operacional
-  - hash para lookup, quando aplicável
+  - password
+  - profile
+- Personal data and credentials must remain exclusively in PostgreSQL.
+- Consent must be explicit for mandatory documents.
+- Consent history must be preserved as future proof.
+- No sensitive data may be exposed in plain text in logs.
+- Email must follow the protection strategy defined by the architecture:
+  - protected/encrypted value for operational use
+  - hash for lookup, when applicable
 
 ---
 
-## 8. Estrutura Funcional
+## 8. Functional Structure
 
 ## 8.1 Login
 **Route:** `/login`  
 **Access:** Public
 
-### Componentes
-- logo e nome da plataforma
-- campo de email
-- campo de senha
-- checkbox "remember me"
-- link "forgot password?"
-- botão "sign in"
-- rodapé institucional
+### Components
+- platform logo and name
+- email field
+- password field
+- "remember me" checkbox
+- "forgot password?" link
+- "sign in" button
+- institutional footer
 
-### Comportamento esperado
-- validar credenciais
-- redirecionar para dashboard quando o usuário já estiver regular
-- redirecionar para primeiro acesso quando o cadastro estiver pendente
+### Expected Behavior
+- validate credentials
+- redirect to the dashboard when the user is already active
+- redirect to first access when the registration is still pending
 
 ---
 
-## 8.2 Primeiro Acesso — Etapa 1
+## 8.2 First Access — Step 1
 **Route:** `/first-access`
 
-### Objetivo
-Definir senha inicial do usuário.
+### Objective
+Define the user's initial password.
 
-### Componentes
-- stepper de progresso
-- campo de nova senha
-- checklist de requisitos
-- campo de confirmação de senha
-- botão "continue"
+### Components
+- progress stepper
+- new password field
+- requirement checklist
+- password confirmation field
+- "continue" button
 
-### Regras
-- senha deve ter:
-  - mínimo de 8 caracteres
-  - letra minúscula
-  - letra maiúscula
-  - número
-  - caractere especial
-- botão "continue" só é habilitado quando:
-  - todos os critérios forem atendidos
-  - confirmação da senha coincidir
+### Rules
+- the password must include:
+  - at least 8 characters
+  - lowercase letter
+  - uppercase letter
+  - number
+  - special character
+- the "continue" button is enabled only when:
+  - all requirements are met
+  - password confirmation matches
 
 ---
 
-## 8.3 Primeiro Acesso — Etapa 2
+## 8.3 First Access — Step 2
 
-### Objetivo
-Aceitar os termos obrigatórios.
+### Objective
+Accept the mandatory legal terms.
 
-### Componentes
+### Components
 - stepper
-- accordion de termos de uso
-- checkbox de aceite
-- accordion de política de privacidade
-- checkbox de aceite
-- botão "back"
-- botão "complete registration"
+- terms of use accordion
+- acceptance checkbox
+- privacy policy accordion
+- acceptance checkbox
+- "back" button
+- "complete registration" button
 
-### Regras
-- exibir a versão ativa mais recente de:
-  - termos de uso
-  - política de privacidade
-- o botão final só pode ser habilitado quando ambos forem aceitos
-- registrar aceite com data/hora
-- concluir onboarding e liberar acesso ao dashboard
-
----
-
-## 9. Definição Técnica
-
-### 9.1 Armazenamento
-- `PostgreSQL` para:
-  - usuários
-  - credenciais
-  - consentimento
-  - logs sensíveis
-- `MongoDB` não participa desta funcionalidade
-
-### 9.2 Proteção de credenciais
-- senha armazenada como `PASSWORD_HASH`
-- nunca armazenar senha em claro
-- proteção do email conforme arquitetura:
-  - valor protegido/criptografado
-  - hash para busca, quando aplicável
-
-### 9.3 Consentimento
-O registro de consentimento deve preservar:
-
-- usuário
-- documento
-- versão
-- data/hora
-- resultado do evento
-
-Se houver revogação futura, ela deve gerar novo evento, sem alteração do aceite anterior.
+### Rules
+- the system must display the most recent active version of:
+  - terms of use
+  - privacy policy
+- the final button may only be enabled when both documents are accepted
+- acceptance must be recorded with date/time
+- onboarding completion must unlock access to the dashboard
 
 ---
 
-## 10. Endpoints Sugeridos
+## 9. Technical Definition
+
+### 9.1 Storage
+- `PostgreSQL` for:
+  - users
+  - credentials
+  - consent
+  - sensitive logs
+- `MongoDB` does not participate in this functionality
+
+### 9.2 Credential Protection
+- password stored as `PASSWORD_HASH`
+- passwords must never be stored in plain text
+- email protection must follow the system architecture:
+  - protected/encrypted value
+  - hash for lookup, when applicable
+
+### 9.3 Consent
+Consent records must preserve:
+
+- user
+- document
+- version
+- date/time
+- event result
+
+If future revocation exists, it must generate a new event instead of changing the original acceptance.
+
+---
+
+## 10. Suggested Endpoints
 
 ### POST `/auth/login`
-- autentica o usuário
-- retorna sessão/token conforme implementação
+- authenticates the user
+- returns session/token according to implementation
 
 ### POST `/auth/first-access/password`
-- define a senha inicial
+- defines the initial password
 
 ### POST `/auth/first-access/accept-terms`
-- registra aceite dos termos obrigatórios
+- records acceptance of mandatory terms
 
 ---
 
-## 11. Logs e Auditoria Inicial
+## 11. Initial Logs and Audit
 
-O sistema deve registrar, no mínimo:
+At minimum, the system must record:
 
-- tentativa de login relevante
-- login concluído com sucesso
-- definição inicial de senha
-- aceite de termos
+- relevant login attempts
+- successful login
+- initial password definition
+- terms acceptance
 
-### Regras de log
-- logs devem conter data/hora
-- logs devem conter identificador do ator
-- logs não devem expor senha
-- campos sensíveis devem ser mascarados ou protegidos
-- registros de consentimento devem ser append-only
-
----
-
-## 12. Critérios de Aceite
-
-- O sistema deve permitir login com email e senha.
-- O sistema deve identificar usuários em primeiro acesso.
-- O sistema deve exigir definição de senha válida no primeiro acesso.
-- O sistema deve exigir aceite dos termos obrigatórios ativos.
-- O sistema deve registrar o aceite com data/hora e vínculo ao usuário.
-- O sistema deve impedir acesso ao dashboard sem concluir o fluxo.
-- A senha deve ser armazenada com hash seguro em PostgreSQL.
-- O sistema não deve armazenar senha em texto puro.
-- O sistema deve manter histórico imutável de consentimento.
-- O sistema deve registrar eventos mínimos de login e onboarding.
-- O sistema não deve expor dados sensíveis em logs em claro.
+### Logging Rules
+- logs must contain date/time
+- logs must contain actor identifier
+- logs must not expose passwords
+- sensitive fields must be masked or protected
+- consent records must be append-only
 
 ---
 
-## 13. Fora do Escopo Desta Etapa
+## 12. Acceptance Criteria
+
+- The system must allow login with email and password.
+- The system must identify users in first access state.
+- The system must require valid password creation in first access.
+- The system must require acceptance of active mandatory terms.
+- The system must record acceptance with timestamp and user reference.
+- The system must block dashboard access until the flow is completed.
+- The password must be stored as a secure hash in PostgreSQL.
+- The system must not store passwords in plain text.
+- The system must maintain immutable consent history.
+- The system must record minimum login and onboarding events.
+- The system must not expose sensitive data in plain-text logs.
+
+---
+
+## 13. Out of Scope for This Stage
 
 - MFA
 - SSO
-- recuperação avançada de senha
-- revogação manual de consentimento pelo usuário
-- painel completo de auditoria
-- gestão avançada de sessão
+- advanced password recovery
+- manual consent revocation by the end user
+- full audit dashboard
+- advanced session management
 
 ---
 
-## 14. Observações Técnicas Finais
+## 14. Final Technical Notes
 
-Esta história representa a base de autenticação e onboarding seguro da plataforma, além de iniciar a conformidade com LGPD no fluxo de entrada do usuário.
+This story represents the foundation of secure authentication and onboarding for the platform, while also initiating LGPD compliance at the user entry flow.
 
-Ela deve ser implementada com separação clara entre:
+It must be implemented with clear separation between:
 
-- autenticação
-- proteção de credenciais
-- aceite de termos
-- rastreabilidade de consentimento
+- authentication
+- credential protection
+- terms acceptance
+- consent traceability
 
-A funcionalidade prepara a base para etapas posteriores de gestão de usuários, termos e direitos do titular.
-
----
-
-## 15. Riscos Técnicos Conhecidos
-
-- inconsistência entre versões ativas de termos pode afetar o fluxo de aceite
-- falhas no versionamento de consentimento podem comprometer auditoria
-- exposição indevida de email ou IP em logs pode ferir a estratégia de proteção
-- se a modelagem por cláusula for adotada depois, pode exigir ajuste no registro inicial de consentimento
+This functionality prepares the base for later stages of user management, terms management and data subject rights.
 
 ---
 
-## 16. Referência de Artefatos
+## 15. Known Technical Risks
 
-| Artefato | Tipo | Descrição | Link | Status |
+- inconsistency between active term versions may affect the acceptance flow
+- failures in consent versioning may compromise auditability
+- improper exposure of email or IP in logs may violate the protection strategy
+- if clause-level modeling is adopted later, the initial consent record may need structural adjustments
+
+---
+
+## 16. Artifact References
+
+| Artifact | Type | Description | Link | Status |
 |---|---|---|---|---|
-| Tela de Login | UI | Tela inicial de autenticação | _inserir link do artefato quando existir_ | Em definição |
-| Tela de Primeiro Acesso — Etapa 1 | UI | Definição inicial de senha | _inserir link do artefato quando existir_ | Em definição |
-| Tela de Primeiro Acesso — Etapa 2 | UI | Aceite de termos obrigatórios | _inserir link do artefato quando existir_ | Em definição |
+| Login Screen | UI | Initial authentication screen | _insert artifact link when available_ | In definition |
+| First Access Screen — Step 1 | UI | Initial password definition | _insert artifact link when available_ | In definition |
+| First Access Screen — Step 2 | UI | Acceptance of mandatory terms | _insert artifact link when available_ | In definition |
