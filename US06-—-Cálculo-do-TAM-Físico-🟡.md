@@ -1,4 +1,3 @@
-```markdown
 ## 1. User Story
 As a commercial analyst, I want to calculate the physical TAM for sensor installation, to size the maximum universe of monitorable points in Brazil.
 
@@ -479,4 +478,3 @@ A separação arquitetural entre **MongoDB** para dados públicos operacionais e
 | Dashboard principal | Contexto de exibição do card de TAM físico | _inserir link do artefato quando existir_ | Em definição |
 | Card TAM no Dashboard | Exibição resumida do indicador TAM físico | N/A | Ainda não desenhado |
 | Tela detalhada de TAM | Visão analítica futura do indicador | N/A | Não definida |
-```
