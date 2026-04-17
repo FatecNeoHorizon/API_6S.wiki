@@ -3,337 +3,340 @@ As an administrator, I want to create, edit, list and manage users, so that I ca
 
 ---
 
-## 2. Requirements Relacionados
-- RF07 — User and Profile Management
-- RF10 — LGPD Compliance
+## 2. Related Requirements
+- RF07 — User, Profile, Login and First Access Management
+- RF10 — LGPD Compliance and Consent Management
+- RF11 — Dual-Database Storage Architecture
+- RNF06 — Security and Protection of Sensitive Data
+- RNF07 — Auditability and Immutability of Sensitive Records
 
 ---
 
-## 3. Objetivo Funcional
+## 3. Functional Objective
 
-Permitir ao administrador gerenciar os usuários da plataforma por meio de listagem, criação, edição, ativação, inativação e remoção lógica, mantendo os dados mínimos necessários para acesso ao sistema.
+Allow administrators to manage platform users through listing, creation, editing, activation, inactivation and logical deletion, while storing only the minimum data necessary for system access.
 
-Esta história cobre:
+This story covers:
 
-- listagem de usuários
-- criação de usuário
-- edição de usuário
-- alteração de status
-- remoção lógica / anonimização, conforme regra adotada
-- visualização resumida de perfis
-- busca por nome ou email
+- user listing
+- user creation
+- user editing
+- status change
+- logical deletion / anonymization, according to the adopted rule
+- summarized profile view
+- search by name or email
 
-A funcionalidade deve respeitar os princípios da LGPD, garantindo minimização de dados, proteção de informações pessoais, integridade referencial e rastreabilidade administrativa.
-
----
-
-## 4. Interpretação Consolidada
-
-Esta história representa a camada administrativa de cadastro e manutenção de usuários da plataforma.
-
-Embora o gerenciamento de usuários tenha sido tratado como entrega opcional em parte do alinhamento inicial, o escopo atual da Sprint 2 indica uma entrega parcial e estruturada dessa funcionalidade, incluindo:
-
-- CRUD de usuários
-- backend de cadastro
-- integração com primeiro acesso
-- base inicial de conformidade com LGPD
-
-A funcionalidade não deve ser tratada apenas como cadastro comum. Ela também precisa atender regras de proteção de dados pessoais, retenção lógica e manutenção de vínculo técnico com logs e consentimentos.
+The functionality must comply with LGPD principles by ensuring data minimization, personal data protection, referential integrity and administrative traceability.
 
 ---
 
-## 5. Escopo da Primeira Versão
+## 4. Consolidated Interpretation
 
-Esta versão contempla:
+This story represents the administrative layer for user registration and maintenance in the platform.
 
-- listagem de usuários
-- busca por nome e email
-- criação de usuário
-- edição de usuário
-- alteração de perfil
-- alteração de status
-- integração com fluxo de primeiro acesso
-- armazenamento em PostgreSQL
-- proteção de dados pessoais conforme diretrizes LGPD
-- remoção lógica com preservação de integridade referencial
+Although user management had initially been treated as an optional delivery in part of the planning, the current Sprint 2 scope indicates a partial and structured delivery of this functionality, including:
 
-Esta versão **não contempla**:
+- user CRUD
+- registration backend
+- integration with first access flow
+- initial LGPD compliance foundation
 
-- autenticação avançada por permissão granular
-- RBAC completo
-- workflow de aprovação de cadastro
-- exclusão física definitiva em cascata
-- portal de autosserviço completo para direitos do titular
-- gestão completa de revogação LGPD pelo usuário final
+This functionality must not be treated as a simple registration form. It must also address personal data protection, logical retention and the preservation of technical links with logs and consent records.
 
 ---
 
-## 6. Perfis da Primeira Versão
+## 5. First Version Scope
 
-Perfis previstos:
+This version includes:
+
+- user listing
+- search by name and email
+- user creation
+- user editing
+- profile change
+- status change
+- integration with the first access flow
+- storage in PostgreSQL
+- personal data protection according to LGPD guidelines
+- logical deletion preserving referential integrity
+
+This version does **not** include:
+
+- advanced authentication with granular permissions
+- full RBAC
+- registration approval workflow
+- permanent cascading physical deletion
+- full self-service portal for data subject rights
+- complete LGPD revocation management by the end user
+
+---
+
+## 6. First Version Profiles
+
+Planned profiles:
 
 - `Administrator`
 - `Analyst`
 - `Viewer`
 
-### Interpretação operacional inicial
-- `Administrator`: acesso às telas administrativas de usuários, termos e recursos de gestão
-- `Analyst`: acesso às telas analíticas da plataforma
-- `Viewer`: acesso somente leitura, quando habilitado
+### Initial Operational Interpretation
+- `Administrator`: access to administrative screens such as users, terms and management resources
+- `Analyst`: access to the analytical screens of the platform
+- `Viewer`: read-only access, when enabled
 
-### Observação
-Nesta etapa, os perfis existem como classificação de acesso e organização do cadastro.  
-O detalhamento fino das permissões pode ser aprofundado posteriormente.
+### Note
+At this stage, profiles exist as access classification and registration organization.  
+Detailed permission rules may be refined later.
 
 ---
 
-## 7. Regras de Negócio
+## 7. Business Rules
 
-- Apenas usuários com perfil `Administrator` podem acessar `/user-management`.
-- O cadastro mínimo do usuário deve conter:
-  - nome completo
+- Only users with the `Administrator` profile may access `/user-management`.
+- The minimum user registration must contain:
+  - full name
   - email
-  - perfil
-- O usuário criado não recebe senha no ato do cadastro.
-- A senha será definida pelo próprio usuário no fluxo de primeiro acesso.
-- O email deve ser único no sistema.
-- O administrador pode:
-  - criar usuários
-  - editar usuários
-  - alterar perfil
-  - alterar status
-  - remover logicamente usuários
-- O status do usuário deve permitir, no mínimo:
+  - profile
+- A newly created user does not receive a password during registration.
+- The password must be defined by the user in the first access flow.
+- The email must be unique in the system.
+- The administrator may:
+  - create users
+  - edit users
+  - change profile
+  - change status
+  - logically remove users
+- User status must allow, at minimum:
   - `Active`
   - `Inactive`
-- A remoção de usuário deve preservar a integridade com:
+- User removal must preserve integrity with:
   - logs
-  - consentimentos
-  - histórico de ações
-- A exclusão física não deve ser o comportamento padrão desta versão.
-- O comportamento preferencial deve ser:
+  - consents
+  - action history
+- Physical deletion must not be the default behavior in this version.
+- The preferred behavior must be:
   - `soft delete`
-  - anonimização de dados pessoais
-  - preservação do identificador técnico do usuário
+  - anonymization of personal data
+  - preservation of the user’s technical identifier
 
 ---
 
-## 8. Regras de LGPD Aplicáveis
+## 8. Applicable LGPD Rules
 
-- A funcionalidade deve seguir os princípios de:
-  - finalidade
-  - adequação
-  - necessidade
-  - segurança
-  - prevenção
-  - responsabilização
-- O sistema deve armazenar apenas os dados pessoais estritamente necessários:
-  - nome
+- The functionality must follow the principles of:
+  - purpose limitation
+  - adequacy
+  - necessity
+  - security
+  - prevention
+  - accountability
+- The system must store only strictly necessary personal data:
+  - name
   - email
-  - senha
-  - perfil
-- O email deve seguir a estratégia de proteção definida pela arquitetura:
-  - valor protegido/criptografado
-  - hash para consulta/lookup, quando aplicável
-- A remoção do usuário deve preservar:
-  - integridade referencial
-  - rastreabilidade de auditoria
-- Em caso de exclusão/anonymização:
-  - dados pessoais devem ser sobrescritos com valores anonimizados
-  - `DELETED_AT` deve ser preenchido
-  - `ACTIVE` deve ser definido como falso
-  - o UUID técnico do usuário deve ser preservado
-- O sistema deve evitar exposição indevida de dados pessoais em telas administrativas e logs.
-- O sistema deve permitir futura implementação dos direitos do titular previstos no Art. 18 da LGPD.
+  - password
+  - profile
+- Email must follow the protection strategy defined by the architecture:
+  - protected/encrypted value
+  - hash for lookup, when applicable
+- User removal must preserve:
+  - referential integrity
+  - audit traceability
+- In case of deletion/anonymization:
+  - personal data must be overwritten with anonymized values
+  - `DELETED_AT` must be populated
+  - `ACTIVE` must be set to false
+  - the technical user UUID must be preserved
+- The system must avoid improper exposure of personal data in administrative screens and logs.
+- The system must allow future implementation of data subject rights established by Art. 18 of the LGPD.
 
 ---
 
-## 9. Estrutura Funcional
+## 9. Functional Structure
 
-## 9.1 Listagem de Usuários
+## 9.1 User Listing
 **Route:** `/user-management`  
 **Access:** Administrator only
 
-### Componentes
-- card `Total Users`
-- card `Active Users`
-- card `Inactive Users`
-- barra de busca
-- tabela de usuários
-- botão `+ New User`
+### Components
+- `Total Users` card
+- `Active Users` card
+- `Inactive Users` card
+- search bar
+- user table
+- `+ New User` button
 
-### Colunas da tabela
-- avatar + nome
+### Table Columns
+- avatar + name
 - email
-- perfil
+- profile
 - status
-- último acesso
-- ações
+- last access
+- actions
 
 ---
 
-## 9.2 Criar Usuário
+## 9.2 Create User
 
-### Campos
-- nome completo
+### Fields
+- full name
 - email
-- perfil
+- profile
 
-### Regras
-- email deve ser único
-- usuário criado segue para fluxo de primeiro acesso
-- nenhum valor de senha é definido no cadastro administrativo
+### Rules
+- email must be unique
+- the created user must proceed to the first access flow
+- no password value is defined during administrative registration
 
 ---
 
-## 9.3 Editar Usuário
+## 9.3 Edit User
 
-### Campos
-- nome completo
+### Fields
+- full name
 - email
-- perfil
+- profile
 - status
 
-### Regras
-- alterações devem ser persistidas em PostgreSQL
-- alterações administrativas devem ser registradas em log, quando essa trilha estiver disponível
+### Rules
+- changes must be persisted in PostgreSQL
+- administrative changes must be logged when the audit trail is available
 
 ---
 
-## 9.4 Remover Usuário
+## 9.4 Remove User
 
-### Regra da versão inicial
-A remoção deve seguir política de exclusão lógica e anonimização, preservando vínculo técnico com auditoria.
+### Initial Version Rule
+Removal must follow a logical deletion and anonymization policy, preserving the technical audit linkage.
 
-### Comportamento esperado
-- dados pessoais deixam de ser exibidos
-- usuário deixa de ser ativo
-- registros de consentimento e logs permanecem íntegros
-- a operação deve ser irreversível do ponto de vista funcional, caso essa seja a decisão da equipe
+### Expected Behavior
+- personal data is no longer displayed
+- the user becomes inactive
+- consent and log records remain intact
+- the operation may be functionally irreversible, if that remains the team decision
 
 ---
 
-## 10. Definição Técnica
+## 10. Technical Definition
 
-### 10.1 Armazenamento
-- `PostgreSQL` para:
-  - usuários
-  - perfis
-  - status
-  - credenciais
-  - consentimentos
-  - logs sensíveis
-- `MongoDB` não participa desta funcionalidade
+### 10.1 Storage
+- `PostgreSQL` for:
+  - users
+  - profiles
+  - statuses
+  - credentials
+  - consents
+  - sensitive logs
+- `MongoDB` does not participate in this functionality
 
-### 10.2 Proteção dos campos sensíveis
-- senha armazenada como hash seguro
-- email protegido conforme arquitetura
-- nenhum dado sensível deve ser salvo em texto puro fora da política definida
+### 10.2 Protection of Sensitive Fields
+- password stored as a secure hash
+- email protected according to the architecture
+- no sensitive data may be stored in plain text outside the defined policy
 
-### 10.3 Remoção lógica
-O modelo deve prever, no mínimo:
+### 10.3 Logical Deletion
+The model must provide, at minimum:
 - `ACTIVE`
 - `DELETED_AT`
 
-E, quando aplicável:
-- rotina de anonimização de nome e email
+And, when applicable:
+- anonymization routine for name and email
 
 ---
 
-## 11. Endpoints Sugeridos
+## 11. Suggested Endpoints
 
 ### GET `/users`
-- lista usuários
+- lists users
 
 ### POST `/users`
-- cria usuário
+- creates a user
 
 ### PUT `/users/{id}`
-- atualiza usuário
+- updates a user
 
 ### PATCH `/users/{id}/status`
-- altera status do usuário
+- changes user status
 
 ### DELETE `/users/{id}`
-- executa remoção lógica/anônima conforme regra da aplicação
+- performs logical/anonymized deletion according to the application rule
 
 ---
 
-## 12. Logs e Auditoria Inicial
+## 12. Initial Logs and Audit
 
-A funcionalidade deve registrar, no mínimo:
+At minimum, this functionality must register:
 
-- criação de usuário
-- edição de usuário
-- alteração de status
-- remoção lógica/anônima
+- user creation
+- user editing
+- status change
+- logical/anonymized removal
 
-### Regras de log
-- registrar ator da ação
-- registrar data/hora
-- registrar entidade afetada
-- registrar resultado da operação
-- não expor senha em logs
-- evitar exposição integral de email em logs, conforme política de mascaramento
-
----
-
-## 13. Critérios de Aceite
-
-- O sistema deve listar usuários cadastrados.
-- O sistema deve permitir busca por nome e email.
-- O sistema deve permitir criar novo usuário.
-- O sistema deve permitir editar usuário existente.
-- O sistema deve permitir alterar perfil e status.
-- O sistema deve armazenar os dados em PostgreSQL.
-- O email deve ser único.
-- O usuário criado deve seguir para fluxo de primeiro acesso.
-- O sistema deve armazenar apenas os dados mínimos necessários.
-- O sistema deve permitir remoção lógica do usuário.
-- O sistema deve anonimizar os dados pessoais quando a política de remoção for aplicada.
-- O sistema deve preservar integridade referencial com logs e consentimentos.
-- O sistema não deve expor dados sensíveis em logs em claro.
+### Logging Rules
+- register the action actor
+- register date/time
+- register the affected entity
+- register the operation result
+- do not expose passwords in logs
+- avoid full exposure of email in logs, according to the masking policy
 
 ---
 
-## 14. Fora do Escopo Desta Etapa
+## 13. Acceptance Criteria
 
-- RBAC completo
-- permissões finas por recurso
-- autosserviço completo do usuário
-- exportação de dados do titular
-- workflow completo de requisição de exclusão
-- painel avançado de auditoria e compliance
-
----
-
-## 15. Observações Técnicas Finais
-
-Esta história representa a base administrativa de gestão de usuários da plataforma e deve ser implementada com foco em:
-
-- simplicidade operacional
-- integração com primeiro acesso
-- proteção de dados pessoais
-- preparação para conformidade com LGPD
-
-A principal decisão arquitetural desta etapa é evitar exclusão física como regra padrão, priorizando remoção lógica e anonimização para manter consistência com auditoria, consentimento e integridade referencial.
+- The system must list registered users.
+- The system must allow search by name and email.
+- The system must allow creating a new user.
+- The system must allow editing an existing user.
+- The system must allow changing profile and status.
+- The system must store the data in PostgreSQL.
+- The email must be unique.
+- The created user must proceed to the first access flow.
+- The system must store only the minimum necessary personal data.
+- The system must allow logical user removal.
+- The system must anonymize personal data when the removal policy is applied.
+- The system must preserve referential integrity with logs and consents.
+- The system must not expose sensitive data in plain-text logs.
 
 ---
 
-## 16. Riscos Técnicos Conhecidos
+## 14. Out of Scope for This Stage
 
-- indefinição sobre exclusão física versus remoção lógica pode gerar retrabalho
-- ausência de matriz detalhada de permissões pode limitar clareza de perfis
-- proteção inadequada do email pode ferir a estratégia de LGPD
-- inconsistência entre status do usuário e fluxo de primeiro acesso pode causar bloqueios operacionais
+- full RBAC
+- fine-grained resource permissions
+- full end-user self-service
+- data subject export
+- complete deletion request workflow
+- advanced audit and compliance dashboard
 
 ---
 
-## 17. Referência de Artefatos
+## 15. Final Technical Notes
 
-| Artefato | Tipo | Descrição | Link | Status |
+This story represents the administrative foundation for platform user management and must be implemented with focus on:
+
+- operational simplicity
+- integration with first access
+- protection of personal data
+- preparation for LGPD compliance
+
+The main architectural decision at this stage is to avoid physical deletion as the default rule, prioritizing logical deletion and anonymization in order to maintain consistency with auditability, consent history and referential integrity.
+
+---
+
+## 16. Known Technical Risks
+
+- unclear decision between physical deletion and logical deletion may generate rework
+- absence of a detailed permission matrix may limit profile clarity
+- inadequate email protection may violate the LGPD strategy
+- inconsistency between user status and first access flow may create operational blocks
+
+---
+
+## 17. Artifact References
+
+| Artifact | Type | Description | Link | Status |
 |---|---|---|---|---|
-| Tela de Gestão de Usuários | UI | Listagem administrativa de usuários | _inserir link do artefato quando existir_ | Em definição |
-| Modal de Criação de Usuário | UI | Cadastro inicial de usuário | _inserir link do artefato quando existir_ | Em definição |
-| Modal de Edição de Usuário | UI | Alteração de dados cadastrais e perfil | _inserir link do artefato quando existir_ | Em definição |
-| Modal de Remoção de Usuário | UI | Confirmação de remoção lógica/anônima | _inserir link do artefato quando existir_ | Em definição |
+| User Management Screen | UI | Administrative listing of users | _insert artifact link when available_ | In definition |
+| Create User Modal | UI | Initial user registration modal | _insert artifact link when available_ | In definition |
+| Edit User Modal | UI | Update of user registration data and profile | _insert artifact link when available_ | In definition |
+| Remove User Modal | UI | Confirmation modal for logical/anonymized deletion | _insert artifact link when available_ | In definition |
