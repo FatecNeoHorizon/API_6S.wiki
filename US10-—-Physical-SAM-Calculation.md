@@ -255,6 +255,7 @@ Future versions may include:
 This version delivers a functional MVP of the SAM indicator using the current backend calculation and available analytical data.
 
 The advanced items related to explicit TAM-subset validation, persisted aggregation, technical filters, operational filters, losses, distributor breakdown, traceability and calculation memory are classified as future evolutions, not mandatory scope for the current delivery.
+
 ---
 
 ## 22. Artifact References
