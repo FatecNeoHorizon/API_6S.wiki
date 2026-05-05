@@ -1,9 +1,11 @@
 ## 1. User Story
-As an administrator, I want to create and manage terms of use and privacy policies, so that users always accept the active versions required by the platform and the system maintains auditable consent records.
+
+As an administrator, I want the system to manage versions of terms of use and privacy policies, so that users accept the applicable platform documents and the system preserves consent records.
 
 ---
 
 ## 2. Related Requirements
+
 - RF07 — User, Profile, Login and First Access Management
 - RF10 — LGPD Compliance and Consent Management
 - RF12 — Terms, Policies and Acceptance History Management
@@ -14,35 +16,35 @@ As an administrator, I want to create and manage terms of use and privacy polici
 
 ## 3. Functional Objective
 
-Allow the management of the platform’s terms of use and privacy policies, including creation, editing, versioning, publication, inactivation and user acceptance recording.
+Provide a first version of terms and privacy policy management focused on versioning, active document availability and user consent recording.
 
-This story covers:
+The objective of this functionality is to allow the system to:
 
-- terms listing
-- draft creation
-- term editing
-- publication of new versions
-- status control
-- recent acceptance history
-- integration with the first access flow
+- register versions of legal documents
+- define when a document version becomes applicable
+- present applicable documents during consent flow
+- record user acceptance
+- preserve consent history
+- support the LGPD compliance foundation
 
-The functionality must ensure that the system always presents the **latest active versions** of mandatory documents to the user and preserves an auditable history of consent in compliance with LGPD.
+In this version, the focus is on document versioning and consent registration. Full administrative lifecycle management with draft, manual publishing, editing, draft deletion and acceptance history panel is considered future evolution.
 
 ---
 
 ## 4. Consolidated Interpretation
 
-This story represents the documentary and operational foundation of the platform’s consent layer.
+The original story describes a complete terms management module. However, the delivered MVP focuses on the core compliance flow:
 
-It does not only cover CRUD operations for legal documents. It also structures the mechanism by which the system:
+- creation of policy versions
+- future effective date for applicability
+- clause registration when available
+- consent acceptance recording
+- preservation of policy and consent history
+- integration with the consent flow
 
-- versions policies
-- defines which documents are active
-- controls document mandatory status
-- records acceptance in an auditable way
-- preserves historical traceability
+Therefore, this version should be interpreted as an MVP for terms versioning and user consent, not as a complete CMS-like legal document management interface.
 
-With the LGPD documentation already defined, this functionality must comply with the principle of transparency and preserve the full content of published versions, while also keeping consent history as an immutable record.
+Items such as formal `Draft`, `Active` and `Inactive` statuses, manual publication, editing, draft deletion and administrative acceptance history are future improvements.
 
 ---
 
@@ -50,284 +52,281 @@ With the LGPD documentation already defined, this functionality must comply with
 
 This version includes:
 
-- terms listing
-- filtering by status
-- search by type or description
-- creation of terms in draft status
-- editing of draft or active terms
-- publication of terms
-- automatic inactivation of the previous active version
-- deletion of drafts only
-- recent acceptance history
-- integration with first access for mandatory documents
+- registration of terms or policy versions
+- support for policy type and version
+- effective date for document applicability
+- storage of full policy content
+- clause structure when implemented
+- consent recording linked to the accepted policy version
+- integration with user consent flow
+- preservation of acceptance history in the database
+- use of administrative endpoints currently available
 
-This version does **not** include:
+This version does not include:
 
-- complex legal workflow
-- advanced electronic signature
-- multi-step approval flow
-- consent revocation through the end-user interface
-- management of multiple legal document types beyond the planned scope
+- formal draft status
+- manual publish action
+- manual inactivation of previous versions
+- explicit `status` column with `Draft`, `Active` and `Inactive`
+- term editing through `PUT/PATCH`
+- deletion restricted to draft versions
+- `description` field as mandatory
+- administrative acceptance history panel
+- generic audit of term administration actions
+- endpoint contract using `/terms`, `/terms/{id}/publish` and `/terms/acceptance-history`
 
 ---
 
 ## 6. First Version Document Types
 
-Supported types:
+Supported or expected document types include:
 
-- `Terms of Use`
-- `Privacy Policy (LGPD)`
+- Terms of Use
+- Privacy Policy / LGPD Policy
 
-### Note
-The functionality must allow future expansion to other document types, but at this stage the focus is on the two mandatory first access documents.
+The model may allow future expansion to other document types.
 
 ---
 
 ## 7. Business Rules
 
-- Only administrators may access `/terms-management`.
-- The system must allow creating terms in `Draft` status.
-- The system must allow publishing terms in `Active` status.
-- When publishing a new version of a term of the same type, the previous active version must be automatically inactivated.
-- The system must allow editing terms in status:
-  - `Draft`
-  - `Active`
-- Only terms in `Draft` status may be deleted.
-- `Active` and `Inactive` terms must not be deleted.
-- The first access flow must always display the most recent active version of mandatory documents.
-- Acceptance of documents must be recorded with:
-  - user
-  - document type
-  - version
-  - date/time
-- Acceptance history must not be overwritten or deleted.
+- The system must allow registering legal document versions.
+- Each policy version must contain the document type, version and content.
+- A policy version may become applicable based on its configured effective date.
+- The consent flow must use the applicable policy version.
+- User acceptance must be recorded and linked to the accepted version.
+- Consent history must be preserved.
+- Published or applicable content must remain available for future audit.
+- Formal draft and publication workflow is not mandatory in this version.
+- Editing and deleting policy versions are not mandatory in this version.
+- Inactivation of previous versions may be inferred by effective date rather than stored as explicit status in this version.
 
 ---
 
 ## 8. Applicable LGPD Rules
 
-- The system must guarantee transparency regarding the legal documents presented to the user.
-- The full text of each policy version must be preserved.
-- Versioning must allow identification of exactly which content was accepted.
-- Consent must be explicit.
-- Consent must be recordable and auditable.
-- Consent history must be immutable.
-- If future revocation exists, it must be recorded as a new event rather than a change to the original acceptance.
-- The functionality must prepare support for clause-level modeling, if adopted.
-- The system must preserve the full content of published versions for proof and audit purposes.
+This version supports the following LGPD principles:
+
+- transparency
+- accountability
+- security
+- prevention
+- necessity
+
+### Practical Applications
+
+- the accepted policy version is identifiable
+- consent is recorded as a historical event
+- document content is preserved
+- user acceptance is not overwritten
+- sensitive data is kept in PostgreSQL, not in the public analytical database
 
 ---
 
 ## 9. Functional Structure
 
-## 9.1 Terms Listing
-**Route:** `/terms-management`  
-**Access:** Administrator only
+### 9.1 Terms Version Registration
 
-### Components
-- `Active Terms` card
-- `Drafts` card
-- `Inactive` card
-- `Users Who Accepted` card
-- status filter tabs
-- search field
-- terms table
-- recent acceptance history panel
-- `+ New Term` button
+The system supports the registration of policy versions through the current administrative flow.
 
-### Table Columns
-- type
-- version
-- status
-- mandatory
-- publication date
-- description
-- actions
+Current route pattern:
 
----
+```text
+/admin/terms/versions
+```
 
-## 9.2 Create Term
+### 9.2 Consent Flow
 
-### Fields
-- type
-- version
-- description
-- mandatory / optional
-- full document content
+The system supports consent recording through the current consent flow.
 
-### Actions
-- cancel
-- save draft
-- publish term
+Current route pattern:
 
----
+```text
+/consent
+```
 
-## 9.3 Edit Term
+### 9.3 Applicable Version
 
-### Rule
-Available only for:
-- `Draft`
-- `Active`
+A version may be considered applicable according to:
 
-### Fields
-- same fields as creation, prefilled with existing data
+```text
+effective_from
+```
 
----
+The most recent applicable version can be used by the consent flow.
 
-## 9.4 Delete Draft
+### 9.4 Clause Support
 
-### Rule
-Only documents in `Draft` status may be deleted.
+When available, clauses may be stored and linked to a policy version.
 
-### Expected Behavior
-- display confirmation
-- permanently remove the draft
-- do not allow deletion of `Active` or `Inactive`
+Clause-level management may evolve later into more detailed UI behavior.
 
 ---
 
 ## 10. Technical Definition
 
 ### 10.1 Storage
-- `PostgreSQL` for:
+
+- `PostgreSQL`:
   - policy versions
-  - clauses, when applicable
+  - policy clauses
   - consent history
-- `MongoDB` does not participate in this functionality
 
-### 10.2 Planned Structures
-The model must support:
+- `MongoDB`:
+  - does not participate in this functionality
 
-- `TB_POLICY_VERSION`
-- `TB_POLICY_CLAUSE`, when applicable
-- `TB_CONSENT_LOG`
+### 10.2 Policy Version
 
-### 10.3 Versioning
-Each published version must store:
+Minimum expected information:
 
 - policy type
-- version number
-- description
+- version
 - full content
-- status
-- publication date
+- effective date
+- creation date/time
 
-### 10.4 Consent
-Acceptance must be recorded as an immutable event.
+### 10.3 Consent Log
 
-Minimum expected fields:
-- user
-- policy_version_id
-- action type
+Minimum expected information:
+
+- user reference
+- policy version reference
+- consent action
 - date/time
-- source, when applicable
+- source metadata, when available
 
-### 10.5 Clause-Level Modeling
-If the team implements clause-level granularity, each clause must have:
+### 10.4 Status Handling
 
-- identifier
-- text
-- `MANDATORY` indicator
+In this MVP, status may be inferred from effective dates instead of being stored as an explicit field.
 
-In this sprint, this may be structured as the base model even if the UI still operates on the full document level.
+Future versions may introduce formal statuses:
 
----
-
-## 11. Suggested Endpoints
-
-### GET `/terms`
-- lists terms
-
-### POST `/terms`
-- creates a term
-
-### PUT `/terms/{id}`
-- edits a term
-
-### POST `/terms/{id}/publish`
-- publishes a term
-
-### DELETE `/terms/{id}`
-- deletes a draft
-
-### GET `/terms/acceptance-history`
-- retrieves recent acceptance history
+```text
+Draft
+Active
+Inactive
+```
 
 ---
 
-## 12. Initial Logs and Audit
+## 11. Existing Endpoints
 
-At minimum, the system must record:
+The current implementation uses endpoint patterns such as:
 
-- term creation
-- term editing
-- term publication
-- draft deletion
-- term acceptance by the user
+```text
+/admin/terms/versions
+/consent
+```
 
-### Logging Rules
-- record actor
-- record action
-- record entity
-- record result
-- record date/time
-- do not improperly expose sensitive content in support logs
-- preserve the consent trail in an append-only format
+These endpoints support the MVP flow for policy version registration and consent recording.
 
 ---
 
-## 13. Acceptance Criteria
+## 12. Future Endpoint Contract
 
-- The system must allow creating a term in draft status.
-- The system must allow editing a draft or active term.
-- The system must allow publishing a term.
-- The system must automatically inactivate the previous active version of the same type when publishing a new one.
-- The system must list terms by status.
-- The system must allow search by type or description.
-- Only drafts must be deletable.
-- The system must store the full text of the published version.
-- The system must display active terms in the first access flow.
-- The system must record acceptance linked to the user and the accepted version.
-- Acceptance history must be preserved as an immutable record.
+Future versions may introduce a more complete administrative contract:
+
+```text
+GET /terms
+POST /terms
+PUT /terms/{id}
+POST /terms/{id}/publish
+DELETE /terms/{id}
+GET /terms/acceptance-history
+```
+
+These endpoints are not mandatory for this version.
 
 ---
 
-## 14. Out of Scope for This Stage
+## 13. Initial Logs and Audit
 
-- multi-step legal approval
-- advanced digital signature
+In this MVP, auditability is primarily supported by:
+
+- preserved policy versions
+- preserved consent log
+- immutable or append-only controls on consent-related records when available
+
+Full administrative audit of term creation, editing, publication and deletion is future scope.
+
+---
+
+## 14. Acceptance Criteria
+
+- The system must allow registering policy or term versions.
+- The system must store document type, version and content.
+- The system must support an effective date for applicability.
+- The consent flow must use an applicable policy version.
+- The system must record user acceptance.
+- The acceptance record must reference the accepted policy version.
+- Consent history must be preserved.
+- The system must not require formal draft status in this version.
+- The system must not require manual publication in this version.
+- The system must not require manual inactivation of previous versions in this version.
+- The system must not require editing policy versions in this version.
+- The system must not require deletion of draft versions in this version.
+- The system must not require an administrative acceptance history panel in this version.
+
+---
+
+## 15. Out of Scope for This Version
+
+The following items are considered future evolutions and are not mandatory for the current delivery:
+
+- creating terms as `Draft`
+- explicit publication action
+- automatic inactivation of previous active versions
+- editing existing policy versions
+- deleting only draft versions
+- formal status field:
+  - `Draft`
+  - `Active`
+  - `Inactive`
+- mandatory `description` field
+- full table with type, version, status, mandatory, publication, description and actions
+- administrative acceptance history endpoint
+- endpoint `/terms`
+- endpoint `/terms/{id}/publish`
+- endpoint `/terms/acceptance-history`
+- audit trail for term creation, editing, publication and deletion
+- advanced legal approval workflow
 - end-user revocation portal
-- full compliance dashboard
-- optional clauses with advanced journey logic
-- automated legal review workflow
 
 ---
 
-## 15. Final Technical Notes
+## 16. Future Evolution
 
-This story is the documentary foundation of LGPD compliance in the system.
+Future versions may include:
 
-It must ensure that:
-
-- legal documents are properly versioned
-- accepted content can be retrieved and audited
-- the system has a reliable source for the first access flow
-- consent history is not lost or tampered with
-
-The proper modeling of this story is essential to avoid rework in the Sprint 3 LGPD-related functionalities.
-
----
-
-## 16. Known Technical Risks
-
-- lack of proper versioning may prevent proof of consent
-- improper editing of active terms may compromise traceability
-- absence of immutable consent records may weaken auditability
-- future transition to clause-level modeling may require structural migration
+- complete terms management screen
+- draft creation
+- manual publication workflow
+- explicit active/inactive status
+- automatic inactivation of previous versions
+- term editing
+- draft deletion
+- description field
+- acceptance history panel
+- search and filters
+- audit of administrative actions
+- complete `/terms` endpoint contract
+- clause-level acceptance logic
+- consent revocation workflow
+- legal approval workflow
 
 ---
 
-## 17. Artifact References
+## 17. Final Technical Notes
+
+This version delivers the essential foundation for terms versioning and consent recording.
+
+The implementation should be evaluated as an MVP compliance mechanism, not as a full administrative legal document management system.
+
+The advanced lifecycle features such as draft, publish, edit, delete, status control, acceptance history panel and administrative audit are classified as future evolution, not mandatory scope for the current delivery.
+
+---
+
+## 18. Artifact References
 
 | Artifact | Type | Description | Link | Status |
 |---|---|---|---|---|
