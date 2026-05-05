@@ -1,9 +1,11 @@
 ## 1. User Story
-As an administrator, I want the system to enforce access permissions by profile and protect routes and actions, so that each user can only access the features allowed for their role.
+
+As an administrator, I want the system to enforce access permissions by profile and protect routes and sensitive actions, so that each user can only access the features allowed for their role.
 
 ---
 
 ## 2. Related Requirements
+
 - RF07 — User, Profile, Login and First Access Management
 - RF10 — LGPD Compliance and Consent Management
 - RF11 — Dual-Database Storage Architecture
@@ -14,41 +16,39 @@ As an administrator, I want the system to enforce access permissions by profile 
 
 ## 3. Functional Objective
 
-Implement authorization and route protection rules in the platform, ensuring that each authenticated user can access only the screens, actions and API endpoints allowed for their assigned profile.
+Implement the authorization layer of the platform using the authenticated user context and the user profile associated with the session/token.
 
-This story covers:
+The objective of this functionality is to allow the system to:
 
-- profile-based authorization
-- route protection
-- protected API endpoints
-- restriction of administrative features
-- blocked access when the user lacks permission
-- initial audit of unauthorized access attempts, when applicable
+- identify the authenticated user
+- read the user profile from the authenticated context
+- protect frontend routes from unauthenticated access
+- restrict administrative screens by profile
+- protect sensitive backend endpoints with authorization guards
+- keep frontend and backend access rules aligned
+- prepare the platform for future audit of unauthorized access attempts
 
-This functionality complements the authentication layer by defining **what the authenticated user is allowed to do** after login.
+This story complements authentication by defining what each authenticated user is allowed to access.
 
 ---
 
 ## 4. Consolidated Interpretation
 
-After authentication is in place, the platform must differentiate access according to the user’s profile. This story therefore establishes the **authorization layer** of the application.
+This story represents the permission and authorization layer of the application.
 
-The first version does not need a highly granular RBAC model, but it must enforce the minimum separation between the existing profiles and their expected areas of use.
+The platform uses authentication to identify the user and profile-based authorization to control access to protected areas. The authorization model starts with a simple profile-based approach and may evolve later into more granular RBAC.
 
-The current profile model already defined in the project is:
+The first version establishes the foundation through:
 
-- `Administrator`
-- `Analyst`
-- `Viewer`
+- token/session authentication
+- current-user resolution
+- profile available in the authenticated context
+- frontend protected routes
+- frontend role-based route guards
+- backend authorization guard for administrative access
+- administrative protection already applied to some sensitive endpoints
 
-This story ensures that:
-
-- administrative screens are restricted
-- analytical screens are made available according to profile
-- protected routes and endpoints are not accessible to unauthorized users
-- the frontend and backend follow the same permission logic
-
-This functionality also strengthens LGPD compliance by ensuring that access to user, consent and administrative data is restricted to appropriate roles.
+The expected evolution is to apply the same authorization rule consistently to all sensitive endpoints, especially administrative user management APIs.
 
 ---
 
@@ -56,29 +56,39 @@ This functionality also strengthens LGPD compliance by ensuring that access to u
 
 This version includes:
 
-- authorization by profile
-- frontend route protection
-- backend endpoint protection
-- access restriction to user management
-- access restriction to terms management
-- access restriction to LGPD/audit-sensitive areas
-- access restriction behavior for unauthorized users
-- profile-aware user context after authentication
+- authentication-based access to protected frontend routes
+- profile-aware frontend routing
+- `ProtectedRoute` for authenticated areas
+- `RoleRequiredRoute` or equivalent for administrative areas
+- backend current-user resolution
+- backend `require_admin` guard or equivalent
+- administrative protection for terms-related backend routes
+- profile information available in the session/token context
+- foundation for consistent frontend/backend permission enforcement
 
-This version does **not** include:
+This version does not include:
 
-- full fine-grained RBAC
+- full RBAC matrix editor
 - custom permissions per user
-- dynamic permission editor
-- policy-based authorization engine
-- hierarchical role management
+- dynamic permission management
+- field-level authorization
 - delegated administration
+- complete unauthorized-access audit trail
+- fully centralized permission policy engine
 
 ---
 
 ## 6. Profiles in Scope
 
-Profiles supported in the first version:
+The authorization model is based on application profiles.
+
+Current or expected profiles may include:
+
+- `ADMIN`
+- `ANALYST`
+- `MANAGER`
+
+The functional profile model may be normalized as:
 
 - `Administrator`
 - `Analyst`
@@ -86,181 +96,254 @@ Profiles supported in the first version:
 
 ### Initial Permission Interpretation
 
-#### Administrator
-Must be allowed to access:
+#### Administrator / ADMIN
+
+Can access:
+
+- administrative screens
 - user management
 - terms management
-- administrative audit-sensitive areas
-- platform analytical areas
+- analytical areas
 
-#### Analyst
-Must be allowed to access:
+#### Analyst / ANALYST
+
+Can access:
+
 - analytical dashboards
 - analytical indicators
 - business analysis screens
 - geographic visualization screens
 
-Must not be allowed to access:
-- user management
-- terms management
-- administrative-only features
+Cannot access:
 
-#### Viewer
-Must be allowed to access:
+- administrative user management
+- terms management
+- restricted administrative actions
+
+#### Viewer / Read-Only Profile
+
+Can access:
+
 - read-only analytical views, when enabled
 
-Must not be allowed to access:
+Cannot access:
+
 - administrative screens
 - data modification flows
 - restricted management features
 
 ### Note
-The first version enforces profile-based access at a practical level. More granular permission rules may be introduced in future stages.
+
+If `MANAGER` remains in the implementation, its permissions must be explicitly defined in the profile matrix.
 
 ---
 
 ## 7. Business Rules
 
-- Only authenticated users may access protected routes.
-- Route authorization must be based on the user’s assigned profile.
-- Protected backend endpoints must validate both:
-  - authentication
-  - authorization
-- If a user does not have permission to access a route, the system must block access.
-- If a user does not have permission to perform an action, the system must deny the operation.
-- Administrative routes must be restricted to `Administrator`.
-- The same permission logic must be consistently applied in frontend navigation and backend API enforcement.
-- Unauthorized users must not gain access through direct URL navigation or direct API calls.
-- The permission model must be deterministic and based on the stored user profile.
+- Only authenticated users may access protected application routes.
+- The frontend must block access to protected routes when the user is not authenticated.
+- The frontend must restrict administrative routes according to the user profile.
+- Backend endpoints that expose sensitive or administrative resources must validate authorization.
+- Frontend restrictions must be matched by backend endpoint protection.
+- Direct API calls must not bypass administrative restrictions.
+- Administrative terms endpoints must require administrator access.
+- User management endpoints must require administrator access.
+- The permission model must be deterministic and based on the authenticated user profile.
+- A future audit layer may register relevant unauthorized access attempts.
 
 ---
 
-## 8. Applicable LGPD Rules
+## 8. Applicable LGPD Principles
 
-- Access to personal data and consent-related data must be restricted to authorized profiles only.
-- Administrative areas involving sensitive user records must not be exposed to unauthorized users.
-- The system must preserve confidentiality by ensuring that user data is visible only within proper authorization boundaries.
-- Unauthorized access attempts to sensitive resources should be traceable when relevant.
-- Role-based access control must contribute to accountability and prevention principles under LGPD.
+This functionality supports:
+
+- security
+- prevention
+- accountability
+- necessity
+- access limitation
+
+### Practical Applications
+
+- access to personal user data is restricted to authorized profiles
+- administrative operations are not exposed to unauthorized users
+- sensitive data is protected at API level, not only by frontend navigation
+- user, consent and terms management areas require appropriate authorization
 
 ---
 
 ## 9. Functional Structure
 
 ### 9.1 Protected Frontend Routes
-Protected routes must validate:
-- authenticated user
-- assigned profile
-- route permission mapping
 
-Examples of restricted routes:
-- `/user-management`
-- `/terms-management`
-- `/audit/*`, when applicable
+Protected frontend routes validate:
+
+- authenticated session
+- assigned profile
+- allowed route mapping
+
+Examples:
+
+```text
+/dashboard/*
+/dashboard/usuarios
+/dashboard/termos
+```
+
+Expected behavior:
+
+- unauthenticated users are redirected to login
+- unauthorized users are blocked or redirected to an allowed screen
+- restricted navigation items should not expose unavailable actions
 
 ### 9.2 Protected Backend Endpoints
-Protected endpoints must validate:
+
+Protected backend endpoints validate:
+
 - authenticated identity
-- active account status
-- authorized profile for the requested resource/action
+- active user/session state
+- authorized profile for the requested action
+
+Administrative endpoints must use guards such as:
+
+```text
+get_current_user
+require_admin
+```
 
 ### 9.3 Unauthorized Access Behavior
-If the user lacks permission, the system must:
+
+If access is denied, the system must:
 
 - block the route or action
-- return an appropriate unauthorized/forbidden response
-- optionally redirect the user to an allowed screen
-- avoid exposing restricted data in any partial response
+- return an appropriate forbidden response
+- avoid exposing restricted data
+- avoid returning partial sensitive payloads
 
 ---
 
 ## 10. Technical Definition
 
 ### 10.1 Authorization Source
-The authorization decision must be based on:
+
+Authorization decisions use:
 
 - authenticated user identity
-- stored profile
+- profile loaded from token/session or user context
 - route/endpoint permission mapping
 
 ### 10.2 Storage
-- `PostgreSQL` for:
+
+- `PostgreSQL`:
   - users
   - profiles
   - access-related metadata
-- `MongoDB` does not define authorization rules
+
+- `MongoDB`:
+  - does not define authorization rules
 
 ### 10.3 Minimum Authorization Model
-At minimum, the implementation must support:
 
-- profile-to-route mapping
-- profile-to-endpoint mapping
-- role check at request time
-- frontend route guards
-- backend authorization guards or middleware
+The first version must support:
 
-### 10.4 Access Denial
-Denied access must not:
-- reveal restricted data
-- reveal sensitive internal authorization details
-- allow inconsistent UI/API behavior
+- frontend route guard for authenticated users
+- frontend route guard for profile-based access
+- backend current-user dependency
+- backend admin guard
+- consistent administrative endpoint protection
+
+### 10.4 Profile Matrix
+
+The project must maintain a simple profile matrix indicating which profiles can access:
+
+- dashboards
+- user management
+- terms management
+- analytical features
+- sensitive administrative resources
 
 ---
 
-## 11. Suggested Endpoints / Protected Resources
+## 11. Protected Resources
 
-### Examples of protected administrative endpoints
-- `GET /users`
-- `POST /users`
-- `PUT /users/{id}`
-- `DELETE /users/{id}`
-- `GET /terms`
-- `POST /terms`
-- `PUT /terms/{id}`
-- `POST /terms/{id}/publish`
+### Administrative Frontend Routes
 
-### Examples of analytical endpoints
-- dashboards and reports endpoints
-- heatmap endpoints
-- SAM/TAM analytical endpoints
+Examples:
 
-These must be accessible according to the profile rules defined in the first version.
+```text
+/dashboard/usuarios
+/dashboard/termos
+```
+
+### Administrative Backend Endpoints
+
+Examples:
+
+```text
+/users
+/admin/terms/*
+```
+
+### Analytical Resources
+
+Analytical endpoints and dashboards may require authenticated access according to the platform access model.
+
+Examples:
+
+```text
+DEC/FEC indicators
+loss indicators
+TAM/SAM indicators
+heatmap or geographic views
+```
 
 ---
 
 ## 12. Logs and Audit
 
-At minimum, the system should be able to register:
+In this version, authorization audit may remain limited to application logging.
 
-- relevant unauthorized access attempts
-- administrative access to restricted areas
-- critical authorization denials, when applicable
+Future versions may add structured records for:
 
-### Logging Rules
-- logs must contain date/time
-- logs must identify the actor when authenticated
-- logs must register the protected resource or route
-- logs must not expose sensitive payloads
-- logs must preserve traceability for audit purposes
+- unauthorized access attempts
+- administrative access to sensitive resources
+- repeated denied access events
+- direct API attempts without sufficient profile
+
+### Logging Rules for Future Implementation
+
+- identify authenticated actor when available
+- record date/time
+- record protected resource
+- avoid logging sensitive payloads
+- preserve audit compatibility
 
 ---
 
 ## 13. Acceptance Criteria
 
-- The system must restrict protected routes to authenticated users only.
-- The system must enforce profile-based access rules.
-- The system must restrict administrative screens to `Administrator`.
-- The system must block unauthorized access to protected API endpoints.
-- The system must apply the same permission logic in frontend and backend.
-- The system must not expose restricted content through direct URL access.
-- The system must not expose restricted content through direct API access.
-- The system must deny unauthorized actions consistently.
-- The system must preserve route and endpoint protection after session validation.
-- The system must support future evolution to more granular permissions.
+### Supported in This Version
+
+- The system must restrict protected frontend routes to authenticated users.
+- The system must provide user profile information in the authenticated context.
+- The frontend must support profile-based route protection.
+- Administrative frontend routes must be restricted by profile.
+- The backend must provide a current-user resolver.
+- The backend must provide an administrator authorization guard.
+- Terms administration endpoints must require administrator authorization.
+
+### Required for Complete Authorization Coverage
+
+- User management backend endpoints must require administrator authorization.
+- Frontend and backend permission rules must follow the same profile matrix.
+- Direct API access must not expose administrative resources to unauthorized users.
+- Analytical endpoints must have an explicit authentication/authorization decision.
+- The role model must be normalized or documented, including whether `MANAGER` is official.
+- Relevant unauthorized access attempts may be logged when audit scope is enabled.
 
 ---
 
-## 14. Out of Scope for This Stage
+## 14. Out of Scope for This Version
 
 - full RBAC matrix editor
 - per-user custom permissions
@@ -268,37 +351,49 @@ At minimum, the system should be able to register:
 - delegated administration
 - dynamic access policy builder
 - field-level authorization rules
+- complete structured audit of every denied access attempt
 
 ---
 
-## 15. Final Technical Notes
+## 15. Future Evolution
 
-This story represents the **authorization layer** of the platform and should be implemented as the step that defines what authenticated users are actually allowed to access.
+Future versions may include:
 
-It depends on authentication being correctly in place and prepares the application for:
-
-- secure administrative management
-- restricted access to sensitive data
-- controlled analytical access by role
-- stronger LGPD compliance through access limitation
-
-The first version should remain simple and profile-based, avoiding unnecessary complexity while still enforcing meaningful access separation.
-
----
-
-## 16. Known Technical Risks
-
-- inconsistent permission logic between frontend and backend may create security gaps
-- an undefined route-to-profile matrix may cause ambiguity during implementation
-- missing backend enforcement may allow access through direct API calls
-- over-simplified profile rules may require refactoring when permission granularity increases
+- centralized permission matrix shared by frontend and backend
+- backend authorization on all sensitive endpoints
+- normalization of profiles to `Administrator`, `Analyst` and `Viewer`
+- explicit definition of `MANAGER`, if retained
+- authentication requirement for all analytical APIs
+- structured audit of denied access attempts
+- permission management screen
+- granular RBAC
+- field-level authorization
+- delegated administration
 
 ---
 
-## 17. Artifact References
+## 16. Final Technical Notes
+
+This story defines the authorization foundation of the platform.
+
+The implementation already relies on authenticated user context, profile-aware frontend routes and backend authorization guards. The next layer is to apply backend protection consistently to every sensitive endpoint, especially user management, and to keep the frontend and backend aligned through a simple profile matrix.
+
+---
+
+## 17. Known Technical Risks
+
+- frontend-only protection may allow unauthorized access through direct API calls
+- inconsistent use of backend guards may expose administrative resources
+- undefined profile mapping may create permission ambiguity
+- keeping `MANAGER` without formal definition may diverge from the expected role model
+- analytical endpoints without explicit access rules may weaken the platform security model
+
+---
+
+## 18. Artifact References
 
 | Artifact | Type | Description | Link | Status |
 |---|---|---|---|---|
-| Protected Routes | Frontend / Architecture | Route-level access restrictions by profile | N/A | In definition |
-| Authorization Middleware / Guards | Backend | Enforcement of profile-based access on protected endpoints | N/A | In definition |
-| User Profiles Definition | Functional Model | Initial role definitions for Administrator, Analyst and Viewer | N/A | Existing reference |
+| Protected Routes | Frontend / Architecture | Route-level access restrictions by profile | N/A | Existing foundation |
+| Authorization Guards | Backend | Current-user and administrator guards for protected endpoints | N/A | Existing foundation |
+| User Profiles Definition | Functional Model | Initial role definitions and access matrix | N/A | In definition |
