@@ -1,5 +1,3 @@
-# US09 — Previsão DEC/FEC com Modelo de Séries Temporais
-
 ## 1. User Story
 
 As a data analyst, I want to generate DEC and FEC forecasts using a Machine Learning model, in order to support analytical evaluation of future continuity indicators.
