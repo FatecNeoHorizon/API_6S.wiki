@@ -1,11 +1,13 @@
 ## 1. User Story
-As a data analyst, I want indicators to be automatically recalculated after each new data load, so that analyses always reflect the most up-to-date information.
+
+As a data analyst, I want the system to automatically load updated analytical data, so that the platform can keep its indicators and analyses based on the most recent available information.
 
 ---
 
 ## 2. Related Requirements
+
 - RNF05 — Post-Load Consistency and Traceability
-- RF01 — ETL Pipeline and Data Versioning
+- RF01 — ETL Pipeline and Data Availability
 - RNF01 — Database Query Performance
 - RNF02 — Application Startup and Stability
 
@@ -13,31 +15,28 @@ As a data analyst, I want indicators to be automatically recalculated after each
 
 ## 3. Functional Objective
 
-Provide an automatic post-load recalculation mechanism so that the platform updates dependent analytical indicators whenever a new valid data load is completed.
+Provide an automatic data upload mechanism that allows the platform to ingest updated analytical datasets and make them available for indicator calculation and visualization.
 
-The objective of this functionality is to ensure that the system does not rely only on manual recalculation and that the analytical outputs remain synchronized with the latest validated dataset.
+The objective of this functionality is to allow the system to:
 
-This story covers:
+- receive or execute data upload automatically
+- process updated analytical data
+- store the loaded data in the appropriate database
+- make the updated data available to backend services
+- support updated dashboard indicators and analytical views
+- maintain basic traceability of the load execution
 
-- automatic trigger after a valid data load
-- recalculation of dependent indicators
-- update of reference batch metadata
-- update of last load date/time
-- traceability of the recalculated analytical context
-
-This functionality is considered an **additional delivery** for Sprint 3 and should only be implemented if time remains after the main committed scope is completed.
+This functionality focuses on keeping the analytical base updated through an automated upload/data load flow.
 
 ---
 
 ## 4. Consolidated Interpretation
 
-Currently, recalculation of analytical indicators is performed manually. This story represents an evolution toward **system-driven automatic consistency**, in which the application itself detects or reacts to a newly completed load and updates the affected indicators.
+This story represents the mechanism responsible for updating the analytical data layer used by the platform.
 
-The goal is not to redesign the full ETL pipeline, but to ensure that after a new valid load, the analytical layer is refreshed in a controlled and traceable way.
+The goal is to ensure that the system can receive new data loads and make them available for analysis without depending exclusively on manual database manipulation.
 
-This functionality must therefore be understood as an **automation and consistency improvement**, not as a new business indicator by itself.
-
-Because it is an extra delivery, the implementation should prioritize a reliable and simple approach rather than a highly optimized orchestration model.
+The first version prioritizes a practical and reliable upload process, connected to the existing ETL and data persistence structure.
 
 ---
 
@@ -45,241 +44,228 @@ Because it is an extra delivery, the implementation should prioritize a reliable
 
 This version includes:
 
-- automatic detection of a newly completed valid load, or equivalent trigger
-- recalculation of the main analytical indicators dependent on the loaded data
-- update of:
-  - last load date/time
-  - reference batch identifier
-- persistence of recalculation metadata
-- traceability of which batch fed the recalculated indicators
+- automatic or backend-triggered data upload
+- processing of uploaded analytical data
+- storage of processed data in the analytical database
+- update of datasets used by indicators
+- basic load execution metadata when available
+- use of the updated data by existing analytical endpoints
+- preparation for future post-load recalculation automation
 
-This version does **not** include:
+This version does not include:
 
-- full orchestration engine for all analytical dependencies
-- partial intelligent recalculation by fine-grained dependency graph
-- advanced scheduling management UI
-- predictive optimization of recalculation paths
-- external monitoring platform integration
+- full external orchestration platform
+- advanced scheduling dashboard
+- complex data dependency graph
+- real-time streaming ingestion
+- predictive data validation
+- advanced monitoring interface
 
 ---
 
 ## 6. Business Rules
 
-- Whenever a new valid load is completed, the system must trigger recalculation of the dependent analytical indicators.
-- The recalculation must use only the latest valid reference batch.
-- The system must update the analytical outputs so that users see data consistent with the latest recalculated state.
-- The system must display:
-  - the last load date/time
-  - the reference batch identifier
-- Recalculation must be traceable and reproducible for the same batch.
-- The first version may use full recalculation of impacted analytical outputs, rather than partial dependency-aware recalculation.
-- If recalculation fails, the system must preserve the previous valid analytical state until a successful recalculation is completed.
+- The system must support loading updated analytical data.
+- Uploaded data must be processed before being used by analytical views.
+- The loaded data must be stored in the correct analytical persistence layer.
+- The backend must be able to consume the updated data after upload.
+- The upload flow must avoid corrupting existing analytical data.
+- The system may keep basic load metadata, such as execution date/time.
+- The first version may use a simple automated or backend-triggered upload process.
+- The data upload process must support future integration with indicator recalculation.
 
 ---
 
 ## 7. Technical Definition
 
-### 7.1 Recalculation Trigger
-The preferred first-version trigger is:
+### 7.1 Upload Trigger
 
-- execution automatically after successful completion of a valid load
+The first version may support upload through:
 
-Alternative fallback strategy, if needed:
-- periodic verification of new valid batches and recalculation only when a new one exists
+- backend-triggered process
+- internal script/job
+- automated execution configured in the application environment
 
-### 7.2 Recalculated Outputs
-At minimum, the system should be able to refresh:
+### 7.2 Loaded Data
 
-- `DEC`
-- `FEC`
-- losses
-- correlated aggregated structures derived from the updated dataset
+The upload process is responsible for making updated analytical datasets available to the system.
 
-### 7.3 Recalculation Scope
-Recommended first-version behavior:
+Examples of datasets:
 
-- recalculate all directly affected indicators for the new batch
-- avoid complex selective recalculation logic unless already available in the architecture
+- continuity indicators
+- distribution indicators
+- electrical set data
+- loss or market-related analytical data, when available
 
-### 7.4 Traceability Rule
-Each recalculation must be associated with:
+### 7.3 Storage
 
-- `lote_referencia`
-- `data_reprocessamento`
-- `status_execucao`
-- `regra_reprocessamento_versao`, when applicable
+The processed data must be stored in the analytical data layer.
 
-### 7.5 Failure Handling
-If recalculation fails:
+Expected storage:
 
-- the system must preserve the previous valid analytical result
-- the failure must be recorded in technical logs
-- the invalid partially recalculated state must not become the active analytical state
+- `MongoDB` for public ANEEL/BDGD analytical data
+
+Sensitive user data remains outside this flow.
+
+### 7.4 Metadata
+
+When available, the system may record:
+
+```text
+data_ultima_carga
+status_carga
+origem_arquivo
+mensagem_execucao
+```
+
+Additional metadata such as batch identifier may be added as an evolution.
 
 ---
 
 ## 8. Technical Assumptions
 
-- The ETL pipeline already supports batch versioning and load traceability.
-- The analytical dataset is already persisted and can be reprocessed after load completion.
-- The backend is implemented in FastAPI or compatible orchestration services.
-- The recalculation must be deterministic for the same batch.
-- Public analytical data is stored in MongoDB.
-- The process should prioritize reliability and consistency over optimization in the first version.
+- The data source is already known and compatible with the ETL process.
+- The system has an ETL or processing routine capable of preparing the uploaded data.
+- Public analytical data is stored separately from sensitive user data.
+- Backend services consume the processed analytical data.
+- The first version prioritizes reliable loading over advanced orchestration.
+- Future versions may add stronger batch control and automatic recalculation.
 
 ---
 
 ## 9. Processing Logic
 
-1. Detect or receive confirmation that a valid data load has completed.
-2. Identify the active reference batch.
-3. Trigger the recalculation process for dependent indicators.
-4. Recompute the affected analytical structures.
-5. Persist the recalculated outputs.
-6. Update:
-   - last load date/time
-   - reference batch identifier
-   - recalculation metadata
-7. Make the recalculated state available to the interface.
-8. If the recalculation fails:
-   - preserve the previous valid state
-   - log the failure
-   - prevent incomplete results from becoming active
+1. Start the automatic or backend-triggered upload process.
+2. Read the source file or configured data source.
+3. Validate that the source data is available.
+4. Process the data through the existing transformation rules.
+5. Store the processed records in the analytical database.
+6. Register basic execution metadata when available.
+7. Make the updated data available to backend analytical endpoints.
+8. Allow dashboards and indicators to consume the refreshed data.
 
 ---
 
 ## 10. Data Source
 
-The recalculation depends on data already processed through ETL.
+The upload process uses public analytical data sources.
 
 ### Logical Sources
-- ETL batch metadata
-- analytical indicator datasets
-- aggregated dashboard datasets
-- loss and continuity structures derived from ANEEL data
+
+- ANEEL/BDGD source files
+- processed analytical datasets
+- distribution indicator files
+- continuity indicator files
+- loss indicator files, when available
 
 ### Minimum Expected Metadata
-- `lote_importacao`
-- `data_referencia`
-- `data_ultima_carga`
-- analytical output version identifiers
+
+- source reference
+- upload or processing date/time
+- execution status, when available
 
 ---
 
-## 11. Data Model
+## 11. Endpoints or Jobs
 
-### 11.1 Input Reference
-The recalculation process must use:
-- active analytical base
-- latest valid batch metadata
-- previously defined aggregation rules
+This functionality may be implemented through backend jobs, scripts or internal services.
 
-### 11.2 Suggested Reprocessing Metadata Structure
-#### `reprocessamento_indicadores`
-- `id`
-- `lote_referencia`
-- `data_reprocessamento`
-- `status_execucao`
-- `mensagem_execucao`
-- `regra_reprocessamento_versao`
+### Possible Job
 
-#### `reprocessamento_indicadores_item`
-- `id`
-- `reprocessamento_id`
-- `indicador`
-- `status_item`
-- `updated_at`
+```text
+automatic-data-upload-job
+```
 
----
+Responsible for loading and processing updated analytical data.
 
-## 12. Endpoints or Jobs
+### Possible Internal Endpoint
 
-### 12.1 POST `/analytics/reprocess`
-Triggers indicator recalculation manually, when allowed for internal or administrative context.
+```text
+POST /data/upload
+```
 
-#### Expected Output
-- execution status
-- batch used
-- recalculation date/time
+Triggers upload or ingestion when exposed internally.
 
-### 12.2 GET `/analytics/reprocess/status`
-Returns the latest recalculation status.
+### Possible Status Endpoint
 
-#### Expected Response
-- latest batch
-- recalculation date/time
-- execution status
-- active analytical state information
+```text
+GET /data/upload/status
+```
 
-### 12.3 Automatic Background Job
-If implemented, the system may trigger the recalculation through an internal background job after successful ETL completion.
+Returns the latest upload execution status when implemented.
+
+The exact route names may follow the backend structure adopted by the project.
 
 ---
 
-## 13. Presentation Structure
+## 12. Presentation Structure
 
-The interface should make the updated analytical context visible to the user, even if there is no dedicated screen for the recalculation process.
+This functionality does not require a dedicated user screen in the first version.
 
-### 13.1 Visible Elements
-- last load date/time
-- reference batch identifier
-- optional recalculation status, when relevant
+### Expected Behavior
 
-### 13.2 Expected Behavior
-- the user must be able to identify which data load is currently reflected in the analysis
-- updated indicators must correspond to the latest valid recalculated batch
-- stale analytical outputs should be avoided after successful load completion
+- analytical views must use the latest loaded data available in the backend
+- dashboards should reflect updated data after successful upload and processing
+- when available, the interface may show last load date/time
+- upload execution details may remain internal in this version
 
 ---
 
-## 14. Acceptance Criteria
+## 13. Acceptance Criteria
 
-- The system must support automatic recalculation after a valid data load.
-- The system must recalculate dependent indicators using the active reference batch.
-- The system must update the displayed last load date/time.
-- The system must update the displayed reference batch identifier.
-- The system must preserve the previous valid analytical state if recalculation fails.
-- The system must log recalculation execution and failures.
-- The recalculated outputs must be consistent with the latest valid batch.
-- The first version may use full recalculation of impacted analytical outputs.
+- The system must support automatic or backend-triggered upload of analytical data.
+- The system must process uploaded data before analytical use.
+- The system must store processed analytical data in the correct persistence layer.
+- The backend must be able to consume the updated data after upload.
+- The dashboard and analytical endpoints must use the updated dataset.
+- The system may register the upload date/time when available.
+- The upload flow must not involve sensitive user data.
+- The system must maintain separation between public analytical data and sensitive data.
+- The system must not require a dedicated upload management screen in this version.
+- The system must not require an external orchestration platform in this version.
 
 ---
 
-## 15. Out of Scope for This Stage
+## 14. Out of Scope for This Version
 
-- full dependency graph recalculation engine
-- advanced scheduling dashboard
-- smart selective recalculation per field/entity
-- external orchestration platform integration
-- predictive recalculation optimization
+- upload management dashboard
+- external orchestration platform
+- real-time streaming ingestion
+- full batch governance
+- advanced source monitoring
+- complex dependency graph
+- automatic rollback interface
+- predictive data validation
+- user-facing upload history screen
+
+---
+
+## 15. Future Evolution
+
+Future versions may include:
+
+- scheduled upload configuration
+- upload status screen
+- batch identifier and active batch control
+- last load date/time visible in all dashboards
+- automatic indicator recalculation after upload
+- failure notification
+- rollback to previous valid batch
+- detailed upload execution logs
+- upload history endpoint
+- data quality validation report
 
 ---
 
 ## 16. Final Technical Notes
 
-This story represents an **automation and consistency improvement layer** for the analytical platform.
+This story defines the automatic data upload foundation for the analytical platform.
 
-Its purpose is to reduce reliance on manual recalculation and ensure that the indicators exposed to users remain synchronized with the most recent valid data load.
-
-Since it is an extra delivery and not part of the main committed sprint scope, the first version should favor:
-
-- deterministic behavior
-- simple triggering
-- batch traceability
-- safe fallback to the last valid state
+The first version focuses on enabling updated public analytical data to be loaded, processed and made available to backend services and dashboards. This keeps the platform ready for future improvements such as batch traceability, scheduled ingestion and automatic post-load recalculation.
 
 ---
 
-## 17. Known Technical Risks
-
-- uncertainty about the best trigger strategy may delay implementation
-- full recalculation may increase processing time
-- lack of clear failure handling may expose inconsistent analytical states
-- partial recalculation logic may become more complex than planned if introduced too early
-
----
-
-## 18. Artifact References
+## 17. Artifact References
 
 | Artifact | Type | Description | Link | Status |
 |---|---|---|---|---|
