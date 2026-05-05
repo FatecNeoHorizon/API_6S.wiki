@@ -1,10 +1,3 @@
-Sim. Seguem **duas histórias separadas**, uma para **US03 TAM** e outra para **US10 SAM**, já reescritas para tratar os itens mais avançados como **evolução futura**, não como débito da entrega.
-
-## US03 — TAM Físico
-
-```md
-# US03 — Indicador de TAM Físico
-
 ## 1. User Story
 
 As a commercial analyst, I want to calculate the physical TAM for sensor installation, in order to estimate the maximum universe of monitorable points based on the available ANEEL data.
