@@ -172,7 +172,7 @@ The complete invitation model, where the user receives a secure link and no pass
 
 ---
 
-## 16. Artifact References
+## 13. Artifact References
 
 | Artifact | Type | Description | Link | Status |
 |---|---|---|---|---|
