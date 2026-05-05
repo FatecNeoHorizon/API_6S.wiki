@@ -1,9 +1,11 @@
 ## 1. User Story
-As a user, I want visibility and transparency over my personal data and accepted legal documents, so that I can understand how my information is handled and which consents are currently associated with my account.
+
+As a user, I want the system to preserve my consent history and prepare a secure way to consult my personal data and accepted legal documents, so that I can understand how my information is handled by the platform.
 
 ---
 
 ## 2. Related Requirements
+
 - RF10 — LGPD Compliance and Consent Management
 - RF12 — Terms, Policies and Acceptance History Management
 - RF07 — User, Profile, Login and First Access Management
@@ -14,35 +16,37 @@ As a user, I want visibility and transparency over my personal data and accepted
 
 ## 3. Functional Objective
 
-Provide a user-facing transparency and consent management layer that allows authenticated users to view their personal data, review accepted legal documents and understand the current consent context associated with their account.
+Provide the foundation for a user-facing transparency layer based on the existing authentication, user, policy versioning and consent structures.
 
-This story covers:
+The objective of this functionality is to allow the platform to:
 
-- visibility of the personal data stored for the user
-- visibility of accepted terms and privacy policy versions
-- display of acceptance date/time and document version
-- transparency about how the user’s data is handled
-- preparation for future data subject rights flows
+- identify the authenticated user securely
+- preserve the user’s personal/account data in PostgreSQL
+- preserve accepted legal document history
+- associate consent records with policy versions and clauses
+- support future read-only consultation of personal data and consent history
+- prepare a simple profile/privacy view for LGPD transparency
 
-This functionality must ensure that the platform goes beyond internal compliance and also offers the user a clear and auditable view of their own consent and personal data context.
+This version focuses on the backend and data foundation required for transparency. The dedicated user-facing profile/privacy screen and read-only consultation endpoints may be added as the next implementation step.
 
 ---
 
 ## 4. Consolidated Interpretation
 
-This story represents the **user-facing LGPD transparency layer** of the platform.
+This story represents the user transparency foundation of the platform’s LGPD implementation.
 
-While previous stories established login, user management, terms management and audit foundations, this story focuses on making that information visible and understandable to the data subject.
+The system must be able to identify the authenticated user and preserve the consent events associated with that user. These records form the official source for future consultation of accepted terms, accepted policy versions and acceptance timestamps.
 
-The feature is not yet a full self-service privacy portal, but it must provide the minimum transparency required so the user can understand:
+The first version establishes the structures needed for transparency:
 
-- which personal data is stored
-- which legal documents were accepted
-- when the acceptance occurred
-- which version of each document was accepted
-- that the system stores and protects this information under LGPD rules
+- authenticated user resolution
+- user/account data storage
+- policy version structure
+- policy clause structure
+- consent log linked to the user
+- consent flow through `/consent` and `/first-access`
 
-This story therefore bridges internal compliance structures and external user-facing transparency.
+This prepares the platform for a future profile or privacy area where the user can view their own data and consent history.
 
 ---
 
@@ -50,217 +54,309 @@ This story therefore bridges internal compliance structures and external user-fa
 
 This version includes:
 
-- display of the user’s own personal data
-- display of profile information
-- display of accepted Terms of Use and Privacy Policy versions
-- display of acceptance date/time
-- display of the active legal documents associated with the account context
-- transparency text or section explaining basic data handling
-- user access to their own consent history in a simplified format
+- authenticated user identification through session/token
+- protection of user access through current-user resolution
+- PostgreSQL storage for user data, profiles, policies and consent logs
+- user model with name, protected email, profile and status
+- policy version structure
+- policy clause structure
+- consent log linked to:
+  - user
+  - policy version
+  - clause, when applicable
+  - acceptance date/time
+- consent flow through `/consent`
+- pending consent verification through `/consent/pending`
+- first access integration with consent acceptance
+- immutable consent history foundation
 
-This version does **not** include:
+This version does not include:
 
-- full self-service correction flow
-- direct self-service revocation of consent
-- automated portability export
-- full privacy request management
-- advanced privacy dashboard
-- complete request workflow for Art. 18 rights
+- dedicated frontend route such as `/profile`, `/my-account` or `/privacy`
+- endpoint `GET /profile/me`
+- endpoint `GET /profile/consents`
+- user-facing accepted consent history view
+- user-facing personal data summary screen
+- transparency text section in the interface
+- audit log specifically for privacy screen access
+- self-service correction, revocation, deletion or portability flows
 
 ---
 
 ## 6. Business Rules
 
-- Users may only access their own personal data and consent information.
-- The platform must display the minimum personal data stored for the user.
-- The platform must display the versions of legal documents accepted by the user.
-- The platform must display the acceptance timestamp for each accepted document.
-- The platform must not allow the user to alter immutable consent history directly.
-- If future revocation exists, it must be implemented as a new event, not as a mutation of the original acceptance.
-- Transparency information must be clear enough for the user to understand what data is held and why.
-- This first version may focus on consultation and visibility rather than full self-service action.
+- The system must identify the authenticated user through the session/token flow.
+- User-related operations must be based on the authenticated user context when accessing personal data.
+- Consent acceptance must be linked to the user and the accepted policy version.
+- Consent records must preserve the acceptance date/time.
+- Consent history must not be overwritten or deleted.
+- Users must not be able to access another user’s consent or personal data when the consultation endpoints are implemented.
+- The current consent endpoints may focus on pending acceptances.
+- A future profile/privacy view must expose only the minimum information needed for transparency.
+- Historical consent records must remain read-only from the user interface.
 
 ---
 
-## 7. Applicable LGPD Rules
+## 7. Applicable LGPD Principles
 
-- The implementation must reinforce:
-  - transparency
-  - free access
-  - adequacy
-  - necessity
-  - accountability
-- Users must be able to understand which personal data is stored.
-- Users must be able to identify which policies they accepted.
-- The system must preserve immutable proof of consent.
-- Personal data must be shown only to the authenticated data subject.
-- Sensitive internal records must not be overexposed beyond what is needed for user understanding.
-- The functionality must prepare the path for future implementation of the rights defined in Art. 18 of the LGPD.
+The implementation supports the following LGPD principles:
+
+- transparency
+- free access
+- adequacy
+- necessity
+- accountability
+- security
+
+### Practical Applications
+
+- the platform identifies the authenticated data subject
+- consent is recorded with policy/version reference
+- acceptance history is preserved
+- personal data is stored in PostgreSQL
+- public analytical data remains outside this flow
+- future consultation must expose only the user’s own information
 
 ---
 
 ## 8. Data Subject Rights Prepared by This Story
 
-This story must prepare visibility for future support of:
+This story prepares the platform for future support of:
 
-- access to personal data
-- information about accepted policies
-- awareness of stored account data
-- awareness of acceptance history
+- access to personal data summary
+- access to accepted legal document history
+- awareness of policy versions accepted
+- awareness of acceptance timestamps
 - future correction requests
 - future deletion/anonymization requests
 - future consent revocation requests
+- future portability/export requests
 
 ### Note
-This first version is focused on **visibility and transparency**, not on the full execution of all rights.
+
+This version focuses on preserving the data required for transparency. Full self-service execution of LGPD rights is not part of this first implementation.
 
 ---
 
 ## 9. Functional Structure
 
-### 9.1 My Profile / Personal Data View
-**Route:** `/profile` or equivalent user-facing account route  
-**Access:** Authenticated user, own account only
+### 9.1 Current Consent Flow
 
-#### Components
-- user identity block
-- personal data summary
-- account profile/role
-- account status, when applicable
-- informational section about data handling
+Current route examples:
 
-#### Expected Fields
-- full name
-- email
-- profile/role
+```text
+/consent
+/first-access
+```
 
-### 9.2 Accepted Terms and Policies View
-#### Components
-- list of accepted documents
-- document type
-- accepted version
-- acceptance date/time
-- status or historical context, when applicable
+Expected behavior:
 
-### 9.3 Transparency Section
-#### Components
-- summary explaining what data is stored
-- explanation of why the data is stored
-- note about legal document acceptance
-- note about how requests may be handled in future versions
+- display pending mandatory consent when required
+- record user acceptance
+- link acceptance to the authenticated user
+- preserve consent event history
+
+### 9.2 Pending Consent Check
+
+Current endpoint example:
+
+```text
+/consent/pending
+```
+
+Expected behavior:
+
+- return pending documents or clauses that still require acceptance
+- support access blocking until required consents are completed
+
+### 9.3 Future Profile / Privacy View
+
+Future route example:
+
+```text
+/profile
+```
+
+or:
+
+```text
+/privacy
+```
+
+Expected behavior:
+
+- display personal/account data summary
+- display accepted legal documents
+- display accepted versions
+- display acceptance date/time
+- include a short transparency explanation
 
 ---
 
 ## 10. Technical Definition
 
 ### 10.1 Storage
-- `PostgreSQL` for:
+
+- `PostgreSQL`:
   - users
   - profiles
-  - accepted terms/policies
-  - consent history
-- `MongoDB` does not participate in this functionality
+  - policy versions
+  - policy clauses
+  - consent logs
 
-### 10.2 Consent Source
-The information displayed must come from the official consent and policy structures, such as:
+- `MongoDB`:
+  - does not participate in personal data transparency or consent history
 
-- `TB_POLICY_VERSION`
-- `TB_POLICY_CLAUSE`, when applicable
+### 10.2 Authenticated User Source
+
+The authenticated user must be resolved through the current session/token mechanism.
+
+The backend must rely on the current authenticated user instead of accepting arbitrary external user identifiers for personal-data consultation.
+
+### 10.3 Consent Source
+
+Consent information must come from structures such as:
+
 - `TB_CONSENT_LOG`
-
-### 10.3 Visibility Rule
-The user must only be able to read:
-- their own personal data
-- their own accepted document history
-- their own relevant consent information
+- `TB_POLICY_VERSION`
+- `TB_POLICY_CLAUSE`
 
 ### 10.4 Immutability
-Displayed consent records must reflect immutable source records.
-The user must not be able to overwrite or delete accepted historical entries from the interface.
+
+Consent records must be treated as historical records.
+
+A future user-facing view must not allow modification, deletion or overwrite of accepted historical consent records.
 
 ---
 
-## 11. Suggested Endpoints
+## 11. Existing and Future Endpoints
 
-### GET `/profile/me`
-- returns the authenticated user’s personal data summary
+### Existing Consent Endpoints
 
-### GET `/profile/consents`
-- returns the accepted legal documents and their metadata
+Current endpoint examples:
 
-### GET `/profile/privacy-summary`
-- returns the privacy/transparency summary shown to the user
+```text
+GET /consent/pending
+POST /consent
+```
+
+These support pending consent verification and acceptance recording.
+
+### Future Transparency Endpoints
+
+Future endpoint examples:
+
+```text
+GET /profile/me
+GET /profile/consents
+GET /profile/privacy-summary
+```
+
+These endpoints may expose read-only user transparency data.
 
 ---
 
 ## 12. Logs and Audit
 
-At minimum, the system should be able to register:
+In this version, the main audit foundation is the consent history itself.
 
-- access to personal data transparency views, when needed for auditing
-- access to consent history views, when required by policy
-- relevant failed attempts to access another user’s data, if applicable
+Future versions may register:
 
-### Logging Rules
-- logs must contain date/time
+- access to personal data transparency views
+- access to consent history views
+- failed attempts to access another user’s data
+
+### Logging Rules for Future Implementation
+
 - logs must identify the authenticated actor
-- logs must not expose unnecessary personal data in support logs
-- logs must remain compatible with the append-only audit model when applicable
+- logs must contain date/time
+- logs must avoid exposing unnecessary personal data
+- logs must remain compatible with append-only audit behavior
 
 ---
 
 ## 13. Acceptance Criteria
 
-- The system must allow the authenticated user to view their own personal data summary.
-- The system must allow the authenticated user to view the accepted Terms of Use and Privacy Policy versions.
-- The system must display the acceptance timestamp of each accepted document.
-- The system must not allow a user to view another user’s personal data or consent history.
-- The system must not allow modification of immutable acceptance history through the interface.
-- The system must display transparency information explaining the stored data context.
-- The system must use PostgreSQL as the source of personal data and consent information.
-- The functionality must prepare the platform for future LGPD rights expansion.
+### Supported in This Version
+
+- The system must identify the authenticated user through session/token.
+- The system must store user/account data in PostgreSQL.
+- The system must store policy versions in PostgreSQL.
+- The system must store policy clauses when applicable.
+- The system must record consent events linked to the user.
+- The system must link consent events to policy versions.
+- The system must preserve consent acceptance date/time.
+- The system must support pending consent verification.
+- The system must preserve consent records as historical records.
+
+### Required for Full User Transparency
+
+- The system must provide a read-only personal data summary for the authenticated user.
+- The system must provide a read-only consent history for the authenticated user.
+- The system must display accepted Terms of Use and Privacy Policy versions.
+- The system must display acceptance timestamps.
+- The system must ensure users cannot view another user’s personal data or consent history.
+- The interface must display a simple transparency explanation.
+- Historical consent records must not be modifiable through the interface.
 
 ---
 
-## 14. Out of Scope for This Stage
+## 14. Out of Scope for This Version
 
 - direct consent revocation by the user
-- full self-service correction workflow
+- self-service correction workflow
 - automated data portability export
 - full privacy request workflow
 - legal SLA tracking for rights requests
 - full privacy dashboard with case management
+- dedicated profile/privacy frontend screen
+- privacy-view access audit
+- exportable user data report
 
 ---
 
-## 15. Final Technical Notes
+## 15. Future Evolution
 
-This story represents the **user-facing transparency layer** of LGPD compliance.
+Future versions may include:
 
-Its role is to ensure that the user can understand:
-
-- what personal data the platform stores
-- which legal documents were accepted
-- when the acceptance occurred
-- how this information is linked to their account
-
-This feature should remain focused on transparency and consultation in the first version, while preparing the path for deeper data subject rights workflows in later iterations.
-
----
-
-## 16. Known Technical Risks
-
-- exposing too much internal consent structure may reduce usability
-- showing too little information may weaken LGPD transparency goals
-- inconsistent linkage between consent records and displayed versions may confuse users
-- future clause-level detail may require UI restructuring
+- `/profile` or `/privacy` frontend route
+- `GET /profile/me`
+- `GET /profile/consents`
+- consent history table for the user
+- privacy transparency text section
+- active legal documents associated with the account
+- data correction request flow
+- consent revocation request flow
+- anonymization/deletion request flow
+- portability/export request flow
+- audit log for privacy view access
 
 ---
 
-## 17. Artifact References
+## 16. Final Technical Notes
+
+This story defines the transparency foundation for LGPD consent and personal data visibility.
+
+The current implementation must preserve the authenticated user context and consent history correctly, so that a future user-facing profile or privacy view can expose this information safely.
+
+The first version focuses on the data and authentication foundation. The user-facing consultation screen and read-only profile/consent endpoints are planned as the next layer over this foundation.
+
+---
+
+## 17. Known Technical Risks
+
+- lack of a profile/privacy endpoint may delay user-facing transparency
+- exposing encrypted or protected email may require a safe display strategy
+- consent records must be joined correctly with policy versions and clauses
+- future clause-level display may require UI simplification
+- accepting external user identifiers in transparency routes could expose another user’s data
+
+---
+
+## 18. Artifact References
 
 | Artifact | Type | Description | Link | Status |
 |---|---|---|---|---|
-| My Profile Screen | UI | User-facing screen for personal data and account information | _insert artifact link when available_ | In definition |
-| Consent History View | Functionality | User-facing view of accepted documents and acceptance timestamps | N/A | In definition |
-| Privacy Transparency Section | Functional Content | Informational block explaining stored data and accepted policies | N/A | In definition |
+| Consent Flow | Functional | Current user acceptance flow for mandatory documents | N/A | Existing foundation |
+| Consent Log Structure | Data | Historical consent records linked to user and policy version | N/A | Existing foundation |
+| Profile / Privacy View | UI | Future user-facing transparency screen | N/A | Future evolution |
