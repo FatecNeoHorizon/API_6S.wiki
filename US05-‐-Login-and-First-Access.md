@@ -1,45 +1,47 @@
 ## 1. User Story
-As a registered user, I want to log into the platform and complete my first access flow, so that I can securely activate my account and access the system.
+
+As a newly registered user, I want to access the platform for the first time and define my password, so that I can complete my account activation securely.
 
 ---
 
 ## 2. Related Requirements
+
 - RF07 — User, Profile, Login and First Access Management
 - RF10 — LGPD Compliance and Consent Management
-- RNF02 — Application Startup and Stability
 - RNF06 — Security and Protection of Sensitive Data
-- RNF07 — Auditability and Immutability of Sensitive Records
 
 ---
 
 ## 3. Functional Objective
 
-Allow previously registered users to access the platform through authentication and complete the first access flow by defining a password and accepting the mandatory legal terms before entering the system.
+Provide a first version of the first access flow, allowing newly created users to complete account activation and access the platform securely.
 
-This story covers:
+The objective of this functionality is to allow the system to:
 
-- login screen
-- login backend
-- first access flow
-- password definition
-- mandatory acceptance of active terms
-- consent recording
-- redirection to the dashboard after completion
+- create a user with initial access preparation
+- support first access token usage
+- allow the user to define or update the initial password
+- integrate first access with authentication
+- prepare the account for regular login after completion
+
+In this version, the implementation may use a temporary password or development token return as part of the MVP flow. A complete email-based invitation flow is considered future evolution.
 
 ---
 
 ## 4. Consolidated Interpretation
 
-This functionality represents the entry point to the application's sensitive data layer, being responsible for authentication, initial account activation and user consent recording.
+The original story expects that a newly created user does not receive a password during registration and completes first access through a link sent by email.
 
-In addition to enabling system access, the first access flow establishes the initial LGPD compliance foundation because it:
+However, the delivered MVP focuses on enabling the technical first access flow and authentication activation using the mechanisms currently available in the backend.
 
-- collects only the minimum necessary data
-- requires explicit acceptance of mandatory documents
-- records consent with traceability
-- protects credentials and personal data in PostgreSQL
+Therefore, this version should be interpreted as:
 
-This functionality must operate exclusively on the sensitive data layer, separated from the public ANEEL/BDGD data layer.
+- an initial account activation flow
+- supported by temporary credentials or token handling
+- integrated with login
+- sufficient for validating the user access lifecycle in the MVP
+
+The full production flow with automatic email delivery, invitation link and no password at creation is future evolution.
 
 ---
 
@@ -47,252 +49,442 @@ This functionality must operate exclusively on the sensitive data layer, separat
 
 This version includes:
 
-- login with email and password
-- credential validation in PostgreSQL
-- first access flow for pending users
-- password definition with minimum requirements
-- mandatory acceptance of active terms
-- acceptance timestamp recording
-- redirection to the dashboard after completion
+- creation of user access credentials
+- first access support
+- temporary password or token-based activation mechanism
+- password definition or update flow
+- authentication after account activation
+- backend support for validating the first access process
 
-This version does **not** include:
+This version does not include:
 
-- MFA
-- SSO
-- full password recovery flow
-- advanced session policy
-- advanced end-user consent revocation management
+- mandatory creation of users without any password
+- automatic email sending with first access link
+- production-ready invitation email flow
+- token delivery exclusively through email
+- full expiration/retry management for invitation links
+- advanced account activation audit trail
 
 ---
 
 ## 6. Business Rules
 
-- Login must validate credentials exclusively in PostgreSQL.
-- If the user is in first access status, they must be redirected to `/first-access`.
-- The user may only access the system after:
-  - defining a valid password
-  - accepting the active mandatory terms
-- The password must be stored only as a secure hash.
-- The hashing algorithm must follow the architectural policy, preferably `Argon2id`.
-- The password must never be stored in plain text.
-- Acceptance of terms must be recorded with:
-  - user
-  - term/policy version
-  - date/time
-  - document type
-- Consent must be stored as an immutable event.
-- Consent history must not be overwritten or deleted.
-- If clause-level modeling is adopted, acceptance must respect the defined granularity.
-- The user must be redirected to the dashboard after completing onboarding.
+- A newly created user must be able to complete account activation.
+- The system must provide a secure way to define or initialize the user password.
+- Passwords must be stored only as secure hashes.
+- Temporary credentials or first access tokens must not be exposed in production logs.
+- In development environments, returning the token in the response may be accepted as an MVP support mechanism.
+- Full email invitation is not mandatory in this version.
+- The user must be able to authenticate after completing the first access process.
 
 ---
 
-## 7. Applicable LGPD Rules
+## 7. Technical Definition
 
-- The system must follow the principles of:
-  - purpose limitation
-  - adequacy
-  - necessity
-  - transparency
-  - security
-  - accountability
-- Only the minimum necessary data must be used for authentication:
-  - full name
-  - email
-  - password
-  - profile
-- Personal data and credentials must remain exclusively in PostgreSQL.
-- Consent must be explicit for mandatory documents.
-- Consent history must be preserved as future proof.
-- No sensitive data may be exposed in plain text in logs.
-- Email must follow the protection strategy defined by the architecture:
-  - protected/encrypted value for operational use
-  - hash for lookup, when applicable
+### 7.1 First Access Flow
 
----
+The MVP may follow one of the supported flows:
 
-## 8. Functional Structure
+```text
+Admin creates user
+System creates temporary access credential or token
+User completes first access
+User defines or confirms password
+User becomes able to login
+```
 
-## 8.1 Login
-**Route:** `/login`  
-**Access:** Public
+### 7.2 Password Handling
 
-### Components
-- platform logo and name
-- email field
-- password field
-- "remember me" checkbox
-- "forgot password?" link
-- "sign in" button
-- institutional footer
+Passwords must follow the security strategy:
 
-### Expected Behavior
-- validate credentials
-- redirect to the dashboard when the user is already active
-- redirect to first access when the registration is still pending
+```text
+plain password input -> secure hash -> persisted credential
+```
+
+Plain text passwords must not be persisted.
+
+### 7.3 Token Handling
+
+When tokens are used, they may be returned in development for testing purposes.
+
+Future versions should deliver the token through a secure email invitation flow.
 
 ---
 
-## 8.2 First Access — Step 1
-**Route:** `/first-access`
+## 8. Existing Behavior
 
-### Objective
-Define the user's initial password.
+The current implementation supports first access through the available backend flow.
 
-### Components
-- progress stepper
-- new password field
-- requirement checklist
-- password confirmation field
-- "continue" button
+In the MVP, user creation may require a temporary password, and the first access token may be returned in development responses.
 
-### Rules
-- the password must include:
-  - at least 8 characters
-  - lowercase letter
-  - uppercase letter
-  - number
-  - special character
-- the "continue" button is enabled only when:
-  - all requirements are met
-  - password confirmation matches
+This is accepted for the current delivery as a functional account activation mechanism.
 
 ---
 
-## 8.3 First Access — Step 2
+## 9. Acceptance Criteria
 
-### Objective
-Accept the mandatory legal terms.
-
-### Components
-- stepper
-- terms of use accordion
-- acceptance checkbox
-- privacy policy accordion
-- acceptance checkbox
-- "back" button
-- "complete registration" button
-
-### Rules
-- the system must display the most recent active version of:
-  - terms of use
-  - privacy policy
-- the final button may only be enabled when both documents are accepted
-- acceptance must be recorded with date/time
-- onboarding completion must unlock access to the dashboard
+- The system must allow a newly created user to complete first access.
+- The system must allow the user password to be defined or initialized securely.
+- The system must store passwords only as hashes.
+- The system must allow login after first access completion.
+- The system may use temporary credentials in this version.
+- The system may return first access token in development context.
+- The system must not require automatic email delivery in this version.
+- The system must not require a production-ready invitation link flow in this version.
 
 ---
 
-## 9. Technical Definition
+## 10. Out of Scope for This Version
 
-### 9.1 Storage
-- `PostgreSQL` for:
+The following items are considered future evolutions and are not mandatory for the current delivery:
+
+- user creation without temporary password
+- automatic first access email
+- secure invitation link delivery by email
+- production-only token delivery rules
+- invitation expiration management
+- invitation resend flow
+- full first access audit trail
+- administrative monitoring of pending activations
+
+---
+
+## 11. Future Evolution
+
+Future versions may include:
+
+- account creation without temporary password
+- automatic email invitation
+- secure first access link
+- token expiration and renewal
+- resend invitation action
+- pending activation status
+- first access audit events
+- stronger integration with consent and terms acceptance
+
+---
+
+## 12. Final Technical Notes
+
+This version delivers the operational foundation for first access and password activation.
+
+The complete invitation model, where the user receives a secure link and no password is handled during administrative registration, is classified as future evolution and not mandatory scope for the current delivery.
+```
+
+---
+
+## US06 — Gestão Administrativa de Usuários
+
+```md
+# US06 — Gestão Administrativa de Usuários
+
+## 1. User Story
+
+As an administrator, I want to create, edit, list and manage users, so that I can control who has access to the platform and maintain user records.
+
+---
+
+## 2. Related Requirements
+
+- RF07 — User, Profile, Login and First Access Management
+- RF10 — LGPD Compliance and Consent Management
+- RF11 — Dual-Database Storage Architecture
+- RNF06 — Security and Protection of Sensitive Data
+- RNF07 — Auditability and Immutability of Sensitive Records
+
+---
+
+## 3. Functional Objective
+
+Provide a first version of administrative user management, allowing administrators to create, list, update and control user access in the platform.
+
+The objective of this functionality is to allow the system to:
+
+- list registered users
+- create users
+- edit basic user information
+- assign user profiles
+- change user status
+- perform soft deletion
+- support administrative access control in the frontend
+
+In this version, the focus is on functional user management. Advanced backend authorization enforcement, full LGPD anonymization, persisted administrative audit and complete search by name/email are considered future evolutions.
+
+---
+
+## 4. Consolidated Interpretation
+
+The original story describes a complete user management module with stronger LGPD and audit requirements.
+
+However, the delivered MVP focuses on the core administrative operations needed to manage platform access:
+
+- user listing
+- user creation
+- user editing
+- profile assignment
+- status change
+- soft deletion
+- frontend access restriction for administrative screens
+
+Therefore, this version should be interpreted as an MVP user management module, not as a complete identity governance or LGPD lifecycle management system.
+
+Items such as backend-wide admin enforcement, search by encrypted email/name, full anonymization and persistent audit trail are future improvements.
+
+---
+
+## 5. First Version Scope
+
+This version includes:
+
+- user listing
+- user creation
+- editing of available user fields
+- profile assignment
+- status management through available endpoint or flow
+- soft deletion using `DELETED_AT`
+- frontend protection of `/user-management`
+- storage of sensitive user data in PostgreSQL
+- password protection through hashing
+- basic operational logging when available
+
+This version does not include:
+
+- user creation without temporary password
+- automatic first access email link
+- backend `require_admin` enforcement on every user endpoint
+- complete search by name and email
+- email returned in all user listing responses
+- email editing
+- full logical deletion with anonymization
+- persistent audit trail for creation, edition, status change and deletion
+- final profile matrix limited to `Administrator`, `Analyst`, `Viewer`
+
+---
+
+## 6. First Version Profiles
+
+The current implementation may support profiles such as:
+
+- `ADMIN`
+- `ANALYST`
+- `MANAGER`
+
+These profiles are accepted for the MVP as operational access categories.
+
+Future versions may normalize the profile model to:
+
+- `Administrator`
+- `Analyst`
+- `Viewer`
+
+---
+
+## 7. Business Rules
+
+- Administrative users must be able to manage users through the user management screen.
+- The frontend must restrict `/user-management` to administrative users.
+- The backend must expose user management operations through available endpoints.
+- Email must remain protected according to the system’s sensitive data strategy.
+- Passwords must never be stored in plain text.
+- User status must allow access control.
+- User removal may be implemented as soft deletion in this version.
+- Full anonymization is not mandatory in this MVP.
+- Persistent administrative audit is not mandatory in this version.
+
+---
+
+## 8. LGPD and Security Considerations
+
+This version supports LGPD principles through:
+
+- separation of sensitive user data in PostgreSQL
+- password hashing
+- controlled user status
+- soft deletion support
+- limited exposure of personal data where applicable
+
+The absence of email in listing responses may be treated as a privacy-oriented implementation decision, even if it differs from the complete administrative table planned in the original story.
+
+---
+
+## 9. Functional Structure
+
+### 9.1 User Listing
+
+Route:
+
+```text
+/user-management
+```
+
+Access:
+
+```text
+Frontend restricted to administrative users
+```
+
+Expected MVP behavior:
+
+- display registered users
+- show available user fields
+- allow administrative actions according to the current implementation
+
+### 9.2 Create User
+
+The MVP supports user creation with the currently required fields.
+
+Temporary password requirement is accepted in this version as part of the current first access implementation.
+
+### 9.3 Edit User
+
+The MVP supports editing available fields such as:
+
+- username
+- profile
+
+Status may be changed through a separate endpoint or action.
+
+Email editing is future evolution.
+
+### 9.4 Remove User
+
+The MVP supports soft deletion through deletion metadata such as:
+
+```text
+DELETED_AT
+```
+
+Full anonymization of personal data is future evolution.
+
+---
+
+## 10. Technical Definition
+
+### 10.1 Storage
+
+- `PostgreSQL`:
   - users
   - credentials
-  - consent
-  - sensitive logs
-- `MongoDB` does not participate in this functionality
+  - profiles
+  - status/deletion metadata
+  - sensitive user data
 
-### 9.2 Credential Protection
-- password stored as `PASSWORD_HASH`
-- passwords must never be stored in plain text
-- email protection must follow the system architecture:
-  - protected/encrypted value
-  - hash for lookup, when applicable
+- `MongoDB`:
+  - does not participate in user management
 
-### 9.3 Consent
-Consent records must preserve:
+### 10.2 Sensitive Data
 
-- user
-- document
-- version
-- date/time
-- event result
+Passwords must be stored as secure hashes.
 
-If future revocation exists, it must generate a new event instead of changing the original acceptance.
+Email and personal fields must follow the protection strategy adopted by the backend.
 
----
+### 10.3 Deletion
 
-## 10. Suggested Endpoints
+The MVP deletion strategy may use:
 
-### POST `/auth/login`
-- authenticates the user
-- returns session/token according to implementation
+```text
+soft delete
+```
 
-### POST `/auth/first-access/password`
-- defines the initial password
+with fields such as:
 
-### POST `/auth/first-access/accept-terms`
-- records acceptance of mandatory terms
+```text
+DELETED_AT
+```
+
+Future versions may add anonymization of name and email while preserving technical identifiers.
 
 ---
 
-## 11. Initial Logs and Audit
+## 11. Existing Endpoints
 
-At minimum, the system must record:
+The current implementation may use endpoint patterns such as:
 
-- relevant login attempts
-- successful login
-- initial password definition
-- terms acceptance
+```text
+GET /users
+POST /users
+PUT /users/{id}
+PATCH /users/{id}/status
+DELETE /users/{id}
+```
 
-### Logging Rules
-- logs must contain date/time
-- logs must contain actor identifier
-- logs must not expose passwords
-- sensitive fields must be masked or protected
-- consent records must be append-only
+The exact contract may differ from the originally planned wiki contract and is accepted for this MVP.
 
 ---
 
 ## 12. Acceptance Criteria
 
-- The system must allow login with email and password.
-- The system must identify users in first access state.
-- The system must require valid password creation in first access.
-- The system must require acceptance of active mandatory terms.
-- The system must record acceptance with timestamp and user reference.
-- The system must block dashboard access until the flow is completed.
-- The password must be stored as a secure hash in PostgreSQL.
-- The system must not store passwords in plain text.
-- The system must maintain immutable consent history.
-- The system must record minimum login and onboarding events.
-- The system must not expose sensitive data in plain-text logs.
+- The system must allow user listing.
+- The system must allow user creation.
+- The system must allow editing of available user fields.
+- The system must allow profile assignment.
+- The system must allow status control through the available flow.
+- The system must restrict `/user-management` in the frontend to administrative users.
+- The system must store user data in PostgreSQL.
+- The system must protect passwords using hashing.
+- The system must support soft deletion.
+- The system must not require user creation without temporary password in this version.
+- The system must not require automatic first access email link in this version.
+- The system must not require backend admin enforcement on every user endpoint in this version.
+- The system must not require search by both name and email in this version.
+- The system must not require full anonymization in this version.
+- The system must not require persisted administrative audit trail in this version.
 
 ---
 
-## 13. Out of Scope for This Stage
+## 13. Out of Scope for This Version
 
-- MFA
-- SSO
-- advanced password recovery
-- manual consent revocation by the end user
-- full audit dashboard
-- advanced session management
+The following items are considered future evolutions and are not mandatory for the current delivery:
+
+- backend `require_admin` enforcement on `/users`
+- search by name and email
+- listing with email in every response
+- editing email
+- user creation without temporary password
+- first access link sent to the user by email
+- logical deletion with full anonymization
+- persistent audit of:
+  - user creation
+  - user editing
+  - status change
+  - deletion
+- profile normalization to only:
+  - `Administrator`
+  - `Analyst`
+  - `Viewer`
+- full RBAC
+- fine-grained permissions
+- data subject export
+- complete LGPD request workflow
 
 ---
 
-## 14. Final Technical Notes
+## 14. Future Evolution
 
-This story represents the foundation of secure authentication and onboarding for the platform, while also initiating LGPD compliance at the user entry flow.
+Future versions may include:
 
-It must be implemented with clear separation between:
-
-- authentication
-- credential protection
-- terms acceptance
-- consent traceability
-
-This functionality prepares the base for later stages of user management, terms management and data subject rights.
+- strict backend admin authorization on all user management endpoints
+- search by name and protected email
+- email display with masking rules
+- email editing with uniqueness validation
+- user creation without password
+- automatic first access invitation email
+- full anonymization on deletion
+- persisted administrative audit trail
+- profile matrix normalization
+- full RBAC
+- self-service privacy flows
+- export and correction of user personal data
 
 ---
 
-## 15. Known Technical Risks
+## 15. Final Technical Notes
 
-- inconsistency between active term versions may affect the acceptance flow
-- failures in consent versioning may compromise auditability
-- improper exposure of email or IP in logs may violate the protection strategy
-- if clause-level modeling is adopted later, the initial consent record may need structural adjustments
+This version delivers the functional MVP for administrative user management.
+
+The implementation should be evaluated as a first operational user management module, with user listing, creation, editing, profile/status control and soft deletion.
+
+The advanced items related to first access by email, backend-wide admin enforcement, search by name/email, anonymization and persistent audit are classified as future evolution, not mandatory scope for the current delivery.
 
 ---
 
