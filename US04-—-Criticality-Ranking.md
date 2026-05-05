@@ -1,45 +1,45 @@
 ## 1. User Story
-As a data analyst, I want to rank regions based on continuity and loss indicators, so that I can identify the most critical areas and support technical and commercial decisions.
+
+As a data analyst, I want to visualize and rank utilities based on DEC and FEC continuity indicators, so that I can identify which utilities present worse continuity performance and support technical analysis.
 
 ---
 
 ## 2. Related Requirements
-- RF06 — Analytical Criticality Ranking and Sorting
-- RF03 — Continuity and Loss Indicators Dashboard
-- RF01 — ETL Pipeline and Data Versioning
-- RNF05 — Post-Load Consistency and Traceability
+
+- RF06 — Analytical Ranking and Sorting
+- RF03 — Continuity Indicators Dashboard
+- RF01 — ETL Pipeline and Data Availability
 
 ---
 
 ## 3. Functional Objective
 
-Provide an analytical feature for **classifying and sorting utilities/regions by criticality**, using **DEC** and **FEC** continuity indicators as the primary basis and **loss indicators** as complementary support.
+Provide an analytical view for comparing utilities based on observed continuity indicators, mainly DEC and FEC.
 
 The objective of this functionality is to allow the user to:
 
-- view network continuity indicators
-- compare utilities or regions
-- automatically classify records by criticality level
-- sort the table according to this criticality
-- support technical and commercial decisions on where to act first
+- view DEC and FEC indicators
+- compare utilities
+- identify utilities with worse continuity performance
+- visualize the data in ranked order
+- support technical decision-making based on observed values
 
-In the first version, criticality will be calculated through analytical rules and sorting over observed values, **without the use of Machine Learning or predictive models**.
+In this version, the ranking is analytical and based on observed DEC/FEC values. It does not include formal criticality classification, regulatory target comparison, Machine Learning, forecasting, or predictive models.
 
 ---
 
 ## 4. Consolidated Interpretation
 
-Although the original wording of the story mentions “ranking of regions by energy losses,” the actual sprint functionality is centered on an **analytical DEC/FEC view**, with losses as a complementary indicator, adding a **criticality** layer to improve prioritization.
+Although the broader requirement may mention criticality and losses, the implemented sprint scope focuses on an analytical DEC/FEC ranking.
 
-The functional logic therefore becomes:
+The delivered version should therefore be interpreted as:
 
-- **DEC and FEC** as primary indicators
-- **losses** as a complementary dimension
-- **criticality** as the classification rule
-- **ranking/sorting** as the ordering mechanism from most critical to least critical
+- DEC and FEC as the main indicators
+- ranking by observed indicator values
+- frontend-based visualization and sorting
+- support for analytical comparison between utilities
 
-Therefore, this story should not be treated as a pure loss ranking, nor merely as a continuity dashboard.  
-It represents an **analytical prioritization by criticality**, based on continuity and reinforced by losses.
+Formal criticality classification, target comparison, loss-based prioritization, and traceability structures are considered future evolutions.
 
 ---
 
@@ -47,23 +47,26 @@ It represents an **analytical prioritization by criticality**, based on continui
 
 This version includes:
 
-- visualization of `DEC` and `FEC` indicators
-- display of losses as complementary information
-- classification of each utility/region by criticality
-- sorting by criticality
-- alternative sorting by DEC, FEC or losses
-- period-based filters
-- analytical table with status/criticality
-- time series of the main indicators
-- traceability by batch and load date
+- visualization of DEC indicators
+- visualization of FEC indicators
+- ranking of utilities based on DEC and FEC
+- analytical table with utility, DEC and FEC values
+- ordering by worse observed indicators
+- frontend presentation of the ranking
+- support for identifying utilities with worse continuity performance
 
-This version does **not** include:
+This version does not include:
 
+- formal criticality levels such as high, medium or low
+- DEC/FEC status based on regulatory targets
+- comparison against DEC/FEC targets
+- losses as a criticality criterion
+- dedicated `/analytics/criticality-ranking` endpoint
+- persisted criticality ranking structure
 - Machine Learning
 - regression
-- future forecasting
-- trained statistical scoring
-- heatmap within this same story
+- forecasting
+- heatmap
 - ranking by individual network assets
 
 ---
@@ -71,385 +74,199 @@ This version does **not** include:
 ## 6. Business Rules
 
 ### 6.1 Main Indicators
-The primary analysis must use:
 
-- `DEC`
-- `FEC`
+The primary analysis uses:
 
-### 6.2 Complementary Indicator
-The feature must also display:
+- DEC
+- FEC
 
-- technical losses and/or total losses, depending on dataset availability
+### 6.2 Ranking Logic
 
-### 6.3 Criticality
-Criticality must be used as the analytical prioritization rule.
+The ranking must prioritize utilities with worse continuity indicators.
 
-It must reflect:
+The default ranking is based on:
 
-- worse performance in `DEC`
-- worse performance in `FEC`
-- high losses as a complementary tie-breaker or reinforcement factor
+```text
+DEC descending
+FEC descending
+```
 
-### 6.4 Sorting
-The table must allow:
+This means utilities with higher DEC and FEC values are considered more relevant for analysis.
 
-- default sorting by criticality
-- alternative sorting by:
-  - DEC
-  - FEC
-  - losses
+### 6.3 General Rules
 
-### 6.5 General Rules
-- all data must respect the selected period
-- each utility/region must appear only once in the final table
-- criticality must be derived from observed values in the selected period
-- the feature must not use forecasting or statistical inference in this version
+- each utility must be displayed with its DEC and FEC values
+- ranking is based only on observed values available in the dataset
+- no forecasting or statistical inference is applied
+- no formal criticality class is calculated in this version
+- losses are not used as a ranking criterion in this version
 
 ---
 
 ## 7. Technical Definition of the Calculation
 
 ### 7.1 Analysis Unit
-The main table unit will be:
+
+The main analysis unit is:
 
 - `distribuidora`
 
-or, when applicable in the consolidated dataset:
-
-- `regiao`
-
 ### 7.2 Main Metrics
-- `dec_apurado`
-- `fec_apurado`
-- `meta_dec`
-- `meta_fec`
 
-### 7.3 Complementary Metrics
-- `perdas_tecnicas`
-- `perdas_nao_tecnicas`
-- `perdas_totais`
+- `DEC`
+- `FEC`
 
-### 7.4 Main Indicator Calculations
+### 7.3 Ranking Calculation
 
-#### Average DEC for the period
-```text
-DEC_PERIODO = AVG(dec_apurado)
-```
+The frontend receives the DEC/FEC data and sorts the result analytically.
 
-#### Average FEC for the period
-```text
-FEC_PERIODO = AVG(fec_apurado)
-```
-
-#### Average losses for the period
-```text
-PERDAS_PERIODO = AVG(perdas_totais)
-```
-
-### 7.5 Percentage Against Target
-```text
-PERCENTUAL_DEC = dec_apurado / meta_dec
-PERCENTUAL_FEC = fec_apurado / meta_fec
-```
-
-### 7.6 Base Classification by Indicator
-```text
-IF percentual <= 0.50 → Compliant
-IF percentual > 0.50 AND percentual <= 1.00 → Warning
-IF percentual > 1.00 → Critical
-```
-
-### 7.7 Final Criticality Rule
-The final criticality must follow the worst condition among the primary indicators, using losses as a complementary factor.
-
-Example of initial rule:
+Example rule:
 
 ```text
-IF status_dec = "critical" OR status_fec = "critical" → criticality = "high"
-IF status_dec = "warning" OR status_fec = "warning" → criticality = "medium"
-IF status_dec = "compliant" AND status_fec = "compliant" → criticality = "low"
+ORDER BY DEC DESC, FEC DESC
 ```
 
-Refinement with losses:
-```text
-IF criticality = "medium" AND perdas_totais above the period average → increase sorting priority
-```
-
-### 7.8 Default Sorting
-```text
-ORDER BY criticality DESC, dec_apurado DESC, fec_apurado DESC
-```
-
-Or, in a version with an auxiliary score:
-```text
-criticality_score = peso_dec + peso_fec + peso_perdas
-ORDER BY criticality_score DESC
-```
-
-### 7.9 MVP Recommendation
-For the MVP, the simplest and most stable implementation is:
-
-1. calculate DEC status
-2. calculate FEC status
-3. define final criticality by the worst condition
-4. use losses as a secondary tie-breaker
-5. sort from most critical to least critical
+The highest values appear first, allowing the user to identify utilities with worse continuity performance.
 
 ---
 
 ## 8. Technical Assumptions
 
-- the ANEEL dataset must already be processed through ETL
-- `DEC` and `FEC` indicators must be available by utility/region and period
-- losses must be available as complementary data
-- regulatory targets must be available or associable
-- the system must use only the active analytical batch
-- the calculation must be deterministic for the same period and batch
-- the backend will be implemented in FastAPI
-- public operational data must be stored in MongoDB
+- the ANEEL dataset must already be processed through the ETL pipeline
+- DEC and FEC indicators must be available by utility
+- the backend provides the required DEC/FEC data
+- the frontend is responsible for presenting and ordering the ranking
+- the calculation is deterministic for the same input data
+- this version does not persist a separate ranking result
 
 ---
 
 ## 9. Processing Logic
 
-1. Read the consolidated analytical dataset.
-2. Filter the active reference batch.
-3. Apply the selected period.
-4. Select the required fields:
-   - utility/region
-   - DEC
-   - FEC
-   - DEC target
-   - FEC target
-   - losses
-   - batch
-5. Consolidate the values by analytical unit.
-6. Calculate DEC and FEC for the period.
-7. Calculate the regulatory status of DEC and FEC.
-8. Calculate the final criticality.
-9. Apply losses as a complementary prioritization criterion.
-10. Sort the results.
-11. Return the structured data.
-12. Record:
-   - period
-   - batch
-   - date/time
-   - applied criticality rule
+1. Read the available DEC/FEC analytical data.
+2. Return the indicators through the existing backend endpoint.
+3. Load the data in the frontend.
+4. Display the utilities in a table.
+5. Sort the table by DEC and FEC values.
+6. Present the utilities with worse indicators at the top.
 
 ---
 
 ## 10. Data Source
 
-The data comes from ANEEL and must be made available after ETL.
+The data comes from ANEEL and is made available after ETL.
 
-### Logical Sources
-- `distribution_indices`
-- `energy_losses_tariff`
-- batch/import metadata
+### Logical Source
+
+- DEC/FEC continuity indicators dataset
 
 ### Minimum Expected Fields
+
 - `distribuidora`
-- `ano`
-- `mes`
-- `dec_apurado`
-- `fec_apurado`
-- `meta_dec`
-- `meta_fec`
-- `perdas_totais`
-- `lote_importacao`
-- `data_referencia`
+- `DEC`
+- `FEC`
 
 ---
 
-## 11. Data Model
+## 11. Endpoint
 
-### 11.1 Input Analytical Base
-Fields used:
-- `distribuidora`
-- `ano`
-- `mes`
-- `dec_apurado`
-- `fec_apurado`
-- `meta_dec`
-- `meta_fec`
-- `perdas_totais`
-- `lote_importacao`
-- `data_referencia`
+### Existing Endpoint
 
-### 11.2 Suggested Aggregated Structure
-#### `ranking_criticidade`
-- `id`
-- `data_calculo`
-- `lote_referencia`
-- `periodo_inicio`
-- `periodo_fim`
-- `regra_calculo_versao`
-- `resultado_json`
-- `status_calculo`
+The current implementation uses:
 
-#### `ranking_criticidade_item`
-- `id`
-- `ranking_id`
-- `distribuidora`
-- `dec_apurado`
-- `fec_apurado`
-- `perdas_totais`
-- `status_dec`
-- `status_fec`
-- `criticidade`
-- `ordem`
+```text
+GET /get-dec-fec
+```
+
+This endpoint returns the DEC/FEC data used by the frontend to build the analytical ranking.
+
+A dedicated endpoint for criticality ranking may be created in a future version.
 
 ---
 
-## 12. Endpoints
+## 12. Screen Structure
 
-### 12.1 GET `/analytics/criticality-ranking`
-Returns the ranking by criticality.
+### 12.1 Components
 
-#### Expected Response
-- utility/region
-- DEC
-- DEC target
-- FEC
-- FEC target
-- losses
-- criticality
-- applied period
-- reference batch
+- DEC/FEC indicators view
+- analytical ranking table
 
-### 12.2 GET `/analytics/criticality-dashboard`
-Returns aggregated data for analytical visualization.
+### 12.2 Main Table
 
-#### Expected Response
-- cards
-- time series
-- criticality distribution
-- main ranking
-
-### 12.3 POST `/analytics/criticality-ranking/recalculate`
-Recalculates the ranking for the informed batch and period.
-
----
-
-## 13. Screen Structure
-
-### 13.1 Components
-- summary cards
-- DEC/FEC time series chart
-- criticality distribution chart
-- criticality-ranked table
-
-### 13.2 Main Table
 Columns:
-- Utility
+
+- Distribuidora
 - DEC
-- DEC Target
 - FEC
-- FEC Target
-- Losses
-- Criticality
 
-### 13.3 Expected Behavior
-- the table must be initially sorted by criticality
-- the user must be able to sort by DEC, FEC and losses
-- the selected period must affect all components
-- filtering must refine the displayed data
-- export must respect active filters and sorting
+### 12.3 Expected Behavior
+
+- the table displays utilities and their DEC/FEC indicators
+- the table is ordered by worse observed continuity indicators
+- higher DEC/FEC values appear with greater analytical priority
+- the screen supports visual comparison between utilities
 
 ---
 
-## 14. Filters
+## 13. Acceptance Criteria
 
-The system must allow:
-
-- `7 days`
-- `30 days`
-- `90 days`
-- `1 year`
-- `custom`
-
-Additional filters:
-- utility
-- criticality
-- sorting criterion
-
----
-
-## 15. Search Field
-
-The system must allow search by:
-
-- utility name
-
-The search must:
-- be dynamic
-- filter the table results
-
----
-
-## 16. Presentation Format
-
-- cards with summarized indicators
-- line charts for time evolution
-- criticality distribution chart
-- analytical table with criticality badge
-- losses displayed as a complementary column to support prioritization
-
----
-
-## 17. Acceptance Criteria
-
-- The system must calculate criticality based on DEC and FEC.
-- The system must consider losses as a complementary support factor.
-- The system must sort the table from most critical to least critical.
-- The user must be able to sort by DEC, FEC and losses.
-- The system must respect the selected period.
-- The system must display all expected columns.
-- The system must allow search and filtering.
-- The system must record the batch and load date.
+- The system must display DEC and FEC indicators by utility.
+- The system must rank utilities based on observed DEC/FEC values.
+- Utilities with worse DEC/FEC indicators must appear with higher priority.
+- The frontend must present the ranking in a clear analytical table.
+- The system must use available ETL data.
 - The system must not use Machine Learning or forecasting in this version.
-- The endpoint must return a consistent structure for the frontend.
+- The system must not require formal criticality classification in this version.
+- The system must not require target comparison in this version.
+- The system must not require losses as a ranking criterion in this version.
 
 ---
 
-## 18. Consolidated Client Decisions
+## 14. Out of Scope for This Version
 
-- the main analysis must focus on network continuity through DEC/FEC
-- losses must exist as a complementary view
-- the feature must support technical and commercial prioritization
-- there must be no forecasting or ML-based criticality in this first version
+The following items are considered future evolutions and are not mandatory for the current delivery:
+
+- formal criticality classification: high, medium, low
+- `status_dec` and `status_fec`
+- comparison with `meta_dec` and `meta_fec`
+- use of losses as tie-breaker or reinforcement factor
+- dedicated endpoint `/analytics/criticality-ranking`
+- columns for DEC Target, FEC Target, Losses and Criticality
+- manual sorting by criticality, DEC, FEC or losses
+- filter by criticality
+- ranking traceability by batch and load date
+- persistence in `ranking_criticidade`
+- recalculation endpoint
 
 ---
 
-## 19. Future Evolution
+## 15. Future Evolution
 
-- formal composite criticality score
-- integrated heatmap
-- ranking by electrical set
-- more advanced geographic filters
+In future versions, this story may evolve to include:
+
+- formal criticality score
+- classification as high, medium and low
+- comparison against regulatory targets
+- DEC/FEC compliance status
+- losses as complementary prioritization criterion
+- dedicated backend endpoint for criticality ranking
+- persistence of calculated ranking
+- traceability by batch and load date
+- advanced filters
+- export respecting filters and sorting
+- heatmap integration
 - predictive models
-- commercial prioritization with TAM/SAM
 
 ---
 
-## 20. Final Technical Notes
+## 16. Final Technical Notes
 
-This story represents a **criticality ranking feature**, primarily based on `DEC` and `FEC`, using losses as a complementary variable for sorting and analytical support.
-
-This keeps it aligned with the Sprint 2 need to prioritize regions without reducing the feature to a pure loss ranking and without confusing it with a simple indicator screen.
-
----
-
-## 21. Known Technical Risks
-
-- the absence of a single final criticality formula may generate interpretation differences
-- inadequate temporal aggregation may distort DEC and FEC
-- missing or inconsistent targets may impact classification
-- the use of losses as a complementary criterion must remain simple in the MVP
+This version delivers an analytical DEC/FEC ranking focused on observed continuity indicators.
+The implementation supports the identification of utilities with worse continuity performance, while keeping criticality classification, target comparison, losses-based prioritization and ranking persistence as planned future improvements.
 
 ---
 
-## 22. Artifact References
+## 17. Artifact References
 
 | Artifact | Type | Description | Link | Status |
 |---|---|---|---|---|
