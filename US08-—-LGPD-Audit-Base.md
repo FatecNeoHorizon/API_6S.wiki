@@ -1,9 +1,11 @@
 ## 1. User Story
-As an administrator, I want the system to register essential consent, access and administrative events, so that the platform begins complying with LGPD traceability and audit requirements.
+
+As an administrator, I want the system to register consent and protect sensitive user data, so that the platform starts complying with LGPD principles and prepares the foundation for future auditability.
 
 ---
 
 ## 2. Related Requirements
+
 - RF10 — LGPD Compliance and Consent Management
 - RF07 — User, Profile, Login and First Access Management
 - RF11 — Dual-Database Storage Architecture
@@ -15,39 +17,37 @@ As an administrator, I want the system to register essential consent, access and
 
 ## 3. Functional Objective
 
-Implement the initial LGPD compliance foundation for authentication, consent, traceability and protection of sensitive data, ensuring that the main events of the application’s sensitive layer are recorded in a secure, auditable and legally consistent manner.
+Implement the initial LGPD compliance foundation for sensitive data protection, consent records and basic traceability.
 
-This story covers:
+The objective of this functionality is to allow the system to:
 
-- minimum audit records
-- login traceability
-- terms acceptance traceability
-- traceability of critical administrative actions
-- protection of sensitive fields in logs
-- preparation for future data subject rights and broader compliance
+- separate sensitive user data from public operational data
+- protect authentication credentials
+- register consent and terms acceptance events
+- preserve policy and consent history
+- support soft deletion of users
+- avoid exposure of sensitive fields in application logs
+- prepare the architecture for broader auditability in future versions
 
-This functionality must serve as the foundation for deeper LGPD implementation in Sprint 3.
+In this version, the focus is on consent, policy versioning, sensitive data protection and the initial foundation for LGPD compliance. A complete generic audit trail for all login and administrative events is considered future evolution.
 
 ---
 
 ## 4. Consolidated Interpretation
 
-This story does not yet represent full LGPD compliance, but rather the **minimum structural foundation** required for the application to already operate according to principles of:
+The original story includes a broad audit and LGPD traceability scope. However, the delivered MVP focuses on the structural foundation needed for compliance:
 
-- security
-- prevention
-- transparency
-- accountability
-- traceability
+- separation between sensitive and public databases
+- secure handling of credentials
+- policy versioning
+- consent history
+- append-only protection for consent-related records
+- soft deletion support
+- initial precautions against sensitive data exposure in logs
 
-With the architecture already defined, the application has a clear separation between:
+Therefore, this version should be interpreted as an LGPD foundation, not as a complete audit/logging platform.
 
-- **PostgreSQL** for sensitive data
-- **MongoDB** for public ANEEL/BDGD data
-
-This reduces the risk surface and makes it easier to implement the initial compliance rules.
-
-The functionality must ensure that events related to sensitive data are traceable and cannot be improperly tampered with.
+Items such as login event persistence, failed login audit, generic `TB_LOG`, administrative action audit, audit endpoint and formal retention policy are planned future improvements.
 
 ---
 
@@ -55,276 +55,298 @@ The functionality must ensure that events related to sensitive data are traceabl
 
 This version includes:
 
-- registration of basic authentication logs
-- registration of terms acceptance events
-- registration of critical administrative actions
-- protection of personal data in logs
-- architectural separation between public and sensitive data
-- initial retention and preservation of the audit trail
-- structural preparation for future anonymization and consent revocation
+- PostgreSQL usage for sensitive user data
+- MongoDB usage for public ANEEL/BDGD data
+- secure password storage through hashing
+- protected handling of personal data fields where implemented
+- terms and policy version structures
+- consent acceptance history
+- append-only protection for consent and policy-related records
+- soft deletion or user status control
+- partial application logging without exposing sensitive fields
+- tests or safeguards for avoiding password exposure in logs, when available
 
-This version does **not** include:
+This version does not include:
 
-- full LGPD dashboard
-- complete data subject rights management through the interface
-- full revocation and portability automation
-- full ROPA with operational interface
-- audit of every system event
-- advanced custom encryption outside the architectural standard
+- persisted login audit events in `TB_AUTH_ATTEMPT` or `TB_LOG`
+- persisted failed login audit events
+- generic audit table with actor/action/entity/result
+- complete administrative action audit
+- global sanitizer for all sensitive fields
+- audit endpoint such as `GET /audit/logs`
+- full anonymization workflow
+- formal database retention policy for logs
+- append-only protection for every possible audit event
 
 ---
 
 ## 6. Business Rules
 
-- Every relevant action involving sensitive data must be recorded.
-- At minimum, the system must register:
-  - login
-  - relevant authentication failure
-  - terms acceptance
-  - user creation
-  - user editing
-  - status change
-  - logical/anonymized deletion
-  - term creation and publication
-- Logs must contain:
-  - actor
-  - action
-  - entity
-  - entity identifier
-  - result
-  - date/time
-- Consent history must be immutable.
-- Audit logs must not be retroactively changed.
-- Sensitive data must not be exposed in plain text in logs.
-- Log retention must follow the minimum policy defined by the team and the architecture.
-- The system must prepare future support for the rights provided in Article 18 of the LGPD.
+- Sensitive data must be stored in the sensitive data layer.
+- Public operational ANEEL/BDGD data must remain separated from sensitive user data.
+- Passwords must never be stored in plain text.
+- Passwords must not be exposed in logs.
+- Consent acceptance must be recorded.
+- Consent and policy history must be preserved.
+- Policy versions must remain traceable.
+- Consent-related records must not be retroactively changed.
+- User deletion may be treated as logical deletion in this version.
+- Full administrative audit is not mandatory in the MVP.
+- Login and failed-login audit persistence are not mandatory in this version.
 
 ---
 
-## 7. Applicable LGPD Rules
+## 7. Applicable LGPD Principles
 
-The implementation must reflect the principles of Article 6 of the LGPD:
+This version supports the initial implementation of the following LGPD principles:
 
-- purpose limitation
-- adequacy
-- necessity
-- free access
-- data quality
-- transparency
 - security
 - prevention
-- non-discrimination
 - accountability
+- transparency
+- necessity
+- purpose limitation
 
-### Practical Applications in This Story
-- data is collected only for authentication and access control
-- only necessary fields are stored
-- real data exists only in production
-- synthetic data must be used in development/homologation
-- consent is recorded in an immutable manner
-- sensitive logs are protected
-- minimum traceability is guaranteed
+### Practical Applications in This Version
+
+- sensitive user data is stored separately from public analytical data
+- passwords are protected by hashing
+- consent history is registered
+- policy versions are preserved
+- development and production data handling should remain separated
+- logs should avoid exposing sensitive fields
 
 ---
 
 ## 8. Data Subject Rights Prepared by This Story
 
-This story must prepare the foundation for future support of:
+This story prepares the foundation for future support of:
 
-- access to one’s own data
+- access to accepted policies
 - correction of personal data
-- anonymization/logical deletion
 - consent revocation
-- information about accepted policies
+- logical deletion/anonymization
+- information about data usage
 - export through the application layer
 
 ### Note
-Not all these flows need to be exposed in the UI in this sprint, but the model and records must leave this path prepared.
+
+These flows do not need to be fully exposed in the interface in this version.
 
 ---
 
 ## 9. Technical Definition
 
 ### 9.1 Database Separation
+
 - `PostgreSQL`:
   - users
   - credentials
-  - consents
-  - sensitive logs
-  - policies and versions
+  - terms
+  - policy versions
+  - consent logs
+  - sensitive application data
+
 - `MongoDB`:
   - public ANEEL/BDGD data
+  - analytical operational datasets
 
 ### 9.2 Consent
-Consent must be recorded as an immutable event.
 
-Planned structures:
+Consent is recorded as a historical event.
+
+Implemented or expected structures may include:
+
 - policy version
-- policy clauses, when applicable
+- policy clauses
 - consent log
 
 ### 9.3 Sensitive Field Protection
-Sensitive fields must follow the protection strategy defined by the architecture:
 
-- `PASSWORD_HASH`:
-  - secure hash
-  - never stored in plain text
-- `EMAIL_ENC`:
-  - protected/encrypted value
-- `EMAIL_HASH`:
-  - lookup without exposing the value
-- `SOURCE_IP`:
-  - masked
-- `DETAILS` in logs:
-  - protected/encrypted, when applicable
+Sensitive fields must follow the protection strategy adopted by the system.
 
-### 9.4 Audit Trail
-Every audit trail record must contain:
+Examples:
 
-- who performed the action
-- what action was performed
-- which entity was affected
-- what result occurred
-- when it happened
-- where it happened from, when applicable
+- password:
+  - stored only as hash
+  - never logged in plain text
 
-### 9.5 Immutability
-- logs must be treated as append-only
-- consent records must be append-only
-- updates and deletions in audit structures must be blocked or avoided by implementation rules
+- personal fields:
+  - protected, masked or avoided in logs when applicable
+
+- logs:
+  - must avoid password exposure
+  - should avoid unnecessary personal data exposure
+
+### 9.4 Audit Foundation
+
+In this MVP, auditability is mainly supported through:
+
+- consent history
+- policy version history
+- soft deletion/status records
+- application logs for operational support
+- append-only controls for consent and policy-related structures
+
+A complete generic audit structure will be added later.
 
 ---
 
-## 10. Suggested Data Structures
+## 10. Data Structures
 
-### 10.1 `TB_LOG`
-Minimum fields:
-- `ID`
-- `USER_ID`
-- `ACTION`
-- `ENTITY`
-- `ENTITY_ID`
-- `RESULT`
-- `SOURCE_IP`
-- `USER_AGENT`
-- `DETAILS`
-- `CREATED_AT`
+### 10.1 Implemented or Expected Sensitive Structures
 
-### 10.2 `TB_POLICY_VERSION`
-Minimum fields:
-- `ID`
-- `POLICY_TYPE`
-- `VERSION`
-- `FULL_CONTENT`
-- `STATUS`
-- `CREATED_AT`
+The MVP may include structures equivalent to:
 
-### 10.3 `TB_POLICY_CLAUSE`
-Minimum fields:
-- `ID`
-- `POLICY_VERSION_ID`
-- `CLAUSE_CODE`
-- `CONTENT`
-- `MANDATORY`
+- users
+- policy versions
+- policy clauses
+- consent logs
 
-### 10.4 `TB_CONSENT_LOG`
-Minimum fields:
-- `ID`
-- `USER_ID`
-- `POLICY_VERSION_ID`
-- `CLAUSE_ID`, when applicable
-- `ACTION_TYPE` (`ACCEPTANCE` / `REVOCATION`)
-- `SOURCE_IP`
-- `CREATED_AT`
+### 10.2 Consent Log
+
+Minimum expected consent information:
+
+- user reference
+- policy version reference
+- consent action
+- source reference, when available
+- creation date/time
+
+### 10.3 Policy Version
+
+Minimum expected policy information:
+
+- policy type
+- version
+- content
+- status
+- creation date/time
+
+### 10.4 Future Generic Audit Structure
+
+A future version may include a generic audit table equivalent to:
+
+```text
+TB_LOG
+```
+
+with fields such as:
+
+- actor
+- action
+- entity
+- entity identifier
+- result
+- source IP
+- user agent
+- protected details
+- created date/time
 
 ---
 
 ## 11. Processing Logic
 
-1. Identify the sensitive action executed by the system.
-2. Collect the minimum event metadata.
-3. Apply protection to sensitive fields:
-   - masking
-   - encryption, when applicable
-4. Persist the event in an append-only structure.
-5. Ensure that the event remains available for future traceability.
-6. In the case of consent:
-   - register a new event without modifying previous history
-7. In the case of logical deletion:
-   - register the operation and preserve the technical reference to the user
+1. Store sensitive user data in PostgreSQL.
+2. Store public operational ANEEL/BDGD data in MongoDB.
+3. Hash credentials before persistence.
+4. Register terms or policy versions.
+5. Register user consent acceptance.
+6. Preserve consent history.
+7. Apply append-only protection to consent and policy-related structures when available.
+8. Use soft deletion or status change for user removal when applicable.
+9. Avoid logging sensitive values such as passwords.
 
 ---
 
 ## 12. Related Endpoints or Services
 
-This story may be implemented mostly as a transversal support layer, but some endpoints/services may exist.
+This story may be implemented mostly through authentication, terms and consent services.
 
-### Expected Services
-- audit event service
+### Existing or Current Services May Include
+
+- authentication service
+- user service
+- terms/policy service
 - consent recording service
-- logical anonymization service
-- acceptance history retrieval service, when needed
 
-### Possible Endpoints
-### GET `/audit/logs`
-- retrieves administrative logs, if exposed in this stage
+### Future Endpoints
 
-### GET `/terms/acceptance-history`
-- acceptance history
+The following endpoints are future evolutions and are not mandatory in this version:
 
-### POST `/privacy/anonymize-user`
-- logical user anonymization, if implemented at this stage
+```text
+GET /audit/logs
+GET /terms/acceptance-history
+POST /privacy/anonymize-user
+```
 
 ---
 
 ## 13. Acceptance Criteria
 
-- The system must register minimum login events.
-- The system must register minimum terms acceptance events.
-- The system must register critical administrative actions.
-- Logs must contain actor, action, entity, result and date/time.
+- The system must store sensitive user data separately from public operational data.
+- The system must store passwords securely using hashing.
 - The system must not expose passwords in logs.
-- The system must mask or protect sensitive fields in logs.
-- Consent history must be immutable.
-- Audit logs must be append-only.
-- Real personal data must remain restricted to the production environment.
-- The system must prepare the foundation for future anonymization and revocation.
-- The system must maintain separation between public and sensitive data.
+- The system must support policy or terms versioning.
+- The system must register terms or consent acceptance.
+- The system must preserve consent history.
+- Consent and policy-related records must be protected against improper modification when supported.
+- The system must support user soft deletion or status control.
+- The system must not require a generic `TB_LOG` structure in this version.
+- The system must not require persisted login logs in this version.
+- The system must not require persisted failed-login logs in this version.
+- The system must not require full administrative action audit in this version.
+- The system must not require a public audit endpoint in this version.
 
 ---
 
-## 14. Out of Scope for This Stage
+## 14. Out of Scope for This Version
 
-- full compliance dashboard
-- full data subject request workflow
-- automated portability
-- revocation through the final user interface
-- bulk anonymization with complete workflow
-- advanced legal/administrative dashboard
+The following items are considered future evolutions and are not mandatory for the current delivery:
 
----
-
-## 15. Final Technical Notes
-
-This story must be treated as a transversal infrastructure and governance functionality, not merely as a screen.
-
-Its role is to ensure that the application already starts with:
-
-- correct data separation
-- minimum audit trail
-- preserved consent history
-- a compliance foundation consistent with LGPD
-
-It prepares the platform for Sprint 3, where privacy, retention, deletion and transparency topics can be further expanded.
+- login event persistence
+- failed login event persistence
+- `TB_AUTH_ATTEMPT`
+- generic `TB_LOG`
+- complete audit structure with actor/action/entity/result/date
+- complete administrative action audit
+- append-only enforcement for all generic logs
+- global sensitive-field sanitizer
+- endpoint `GET /audit/logs`
+- full anonymization workflow
+- complete data subject request workflow
+- explicit audit retention policy in database
+- full LGPD compliance dashboard
+- full consent revocation flow in the final user interface
 
 ---
 
-## 16. Known Technical Risks
+## 15. Future Evolution
 
-- absence of real append-only enforcement may compromise auditability
-- insufficient protection of sensitive fields may break compliance
-- inconsistency between consent and policy version may create legal risk
-- lack of clear environment separation may expose real data outside production
+Future versions may include:
+
+- persisted login audit
+- persisted failed-login audit
+- generic audit event service
+- `TB_LOG` or equivalent audit table
+- audit of administrative actions
+- global log sanitizer
+- administrative audit screen
+- audit search and filters
+- retention policy for audit records
+- anonymization workflow
+- consent revocation workflow
+- data subject rights interface
+- export of user privacy data
+- append-only protection for every audit record
+
+---
+
+## 16. Final Technical Notes
+
+This version delivers the LGPD compliance foundation focused on sensitive data separation, credential protection, consent history and policy versioning.
+
+The broader audit layer, including login logs, failed-login logs, administrative action records, generic audit trail, audit endpoint, anonymization workflow and formal retention policy, is classified as future evolution and not mandatory scope for the current delivery.
 
 ---
 
