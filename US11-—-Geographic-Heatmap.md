@@ -1,9 +1,11 @@
 ## 1. User Story
-As a commercial analyst, I want a geographic visualization (heatmap), in order to visually identify priority regions for commercial outreach.
+
+As a commercial analyst, I want the system to provide a geospatial analytical base for future heatmap visualization, so that priority regions can be identified geographically using network indicators.
 
 ---
 
 ## 2. Related Requirements
+
 - RF09 — Geographic Visualization and Analytical Heatmap
 - RF06 — Analytical Criticality Ranking and Sorting
 - RF03 — Continuity and Loss Indicators Dashboard
@@ -16,40 +18,37 @@ As a commercial analyst, I want a geographic visualization (heatmap), in order t
 
 ## 3. Functional Objective
 
-Provide a **geographic analytical visualization** that allows users to identify priority regions for commercial outreach through an interactive heatmap based on electrical network indicators and criticality rules.
+Provide the geospatial foundation required for a future interactive heatmap, using `CONJ` polygons and analytical indicators loaded into MongoDB.
 
-In the first version, the heatmap will use **polygon-based aggregation by electrical set (`CONJ`)**, instead of rendering low-voltage street meshes or highly granular network segments.
+The objective of this functionality is to allow the system to:
 
-The objective of this functionality is to allow the user to:
+- store electrical set geographic polygons
+- maintain a geospatial index for map-based queries
+- associate DEC/FEC indicators with geographic units
+- associate annual summaries or limits with `CONJ` records
+- prepare the data layer for future polygon-based heatmap rendering
+- support future criticality visualization based on continuity indicators
 
-- visualize priority geographic areas
-- switch between DEC, FEC, Losses and Criticality views
-- compare regions based on network indicators
-- inspect details of a selected geographic unit
-- support commercial and technical prioritization with a spatial layer
-
-This functionality is part of the **strategic visualization scope of Sprint 3**, complementing analytical dashboards and rankings with a geographic perspective.
+This version focuses on the backend data foundation. The interactive frontend map, heatmap endpoint and visual analytical controls may be implemented as the next layer.
 
 ---
 
 ## 4. Consolidated Interpretation
 
-Although the UI reference initially suggests a map by state, the analytical implementation of the first version will be based on **CONJ polygons**, since this is the geographic aggregation level that best balances analytical value, browser performance and consistency with the available BDGD/ANEEL dataset.
+This story represents the geographic data foundation for the platform’s analytical heatmap.
 
-The map must therefore be understood as a **geographic analytical layer by electrical subset**, not as:
+The system uses `CONJ` polygons as the initial geographic aggregation unit because this level is compatible with the available ANEEL/BDGD data and provides a practical balance between analytical value and browser performance.
 
-- a state-only choropleth
-- a low-voltage street map
-- a point-by-point network rendering
+The first version establishes:
 
-The functional logic is:
+- `CONJ` polygon storage in MongoDB
+- geospatial indexing
+- GDB-based geographic ingestion
+- DEC/FEC indicators associated with `CONJ`
+- annual summaries associated with `CONJ`
+- public analytical data separated from sensitive user data
 
-- **DEC and FEC relative to their limits** as the main analytical basis
-- **Criticality** as the default prioritization mode
-- **Losses** as an alternative analytical mode
-- **CONJ polygons** as the visual aggregation strategy
-
-This means the feature is not only a map, but an **interactive spatial analysis layer** for regional prioritization.
+This prepares the platform for a future interactive heatmap screen with polygon coloring, tooltip, side panel and criticality rules.
 
 ---
 
@@ -57,448 +56,338 @@ This means the feature is not only a map, but an **interactive spatial analysis 
 
 This version includes:
 
-- interactive heatmap by **CONJ polygons**
-- indicator tabs for:
-  - DEC
-  - FEC
-  - Losses
-  - Criticality
-- criticality legend
-- hover tooltip
-- side panel with selected subset details
-- scrollable side list of all subsets/regions
+- MongoDB collection for `CONJ` geographic records
+- storage of:
+  - `code`
+  - `name`
+  - `geometry`
+  - `distribution_indices`
+  - `annual_summaries`
+- geospatial index on `conj.geometry`
+- ETL loading of `CONJ` geometry from GDB
+- ETL population of annual summaries
+- ETL association of DEC/FEC indicators with `CONJ`
+- public geospatial data storage in MongoDB
+- preparation for future map rendering and heatmap API
+
+This version does not include:
+
+- frontend `/heatmap` route
+- interactive map rendering
+- Leaflet or react-leaflet integration
+- endpoint `/analytics/heatmap`
+- endpoint `/analytics/heatmap/summary`
+- endpoint `/analytics/heatmap/recalculate`
+- criticality calculation for map coloring
+- losses mode integrated into the map
+- tooltip and side detail panel
+- map export
 - advanced filters
-- export of the current visualization
-- zoom controls
-- traceability by batch and load date
-
-This version does **not** include:
-
-- low-voltage street-level rendering
-- rendering of millions of individual points
-- detailed feeder/segment navigation
-- predictive heatmap
-- route planning for field operation
-- state-level map as the primary analytical unit
+- batch/load metadata display in the map
 
 ---
 
 ## 6. Business Rules
 
-### 6.1 Main Indicator Basis
-The map must support the following analytical modes:
-
-- `DEC`
-- `FEC`
-- `Losses`
-- `Criticality`
-
-### 6.2 Default Analytical Mode
-The default map mode in the first version should be:
-
-- `Criticality`
-
-### 6.3 Geographic Unit
-The first version must use:
-
-- `CONJ` polygons / electrical subsets
-
-### 6.4 Criticality Interpretation
-Criticality must be derived primarily from:
-
-- DEC against target
-- FEC against target
-
-Losses may reinforce analysis, depending on the selected map mode.
-
-### 6.5 Interaction Rules
-- hovering over a polygon must show summarized information
-- clicking a polygon must open the side detail panel
-- switching tabs must update the map coloring and displayed metric
-- advanced filters must refine the current visualization
-- export must respect the active map mode and filters
-
-### 6.6 General Rules
-- all displayed values must respect the selected period
-- each polygon must represent one analytical unit only once
-- the active reference batch must be consistent across the map session
-- the first version must prioritize readability and performance over excessive geographic detail
+- The heatmap foundation must use public ANEEL/BDGD data.
+- Geospatial analytical data must be stored in MongoDB.
+- Sensitive user data must not participate in this functionality.
+- The primary geographic unit for the heatmap foundation is `CONJ`.
+- Each `CONJ` record must preserve its geographic geometry when available.
+- DEC/FEC indicators may be associated with `CONJ` records.
+- Annual summaries or limits may be associated with `CONJ` records.
+- The data structure must support future polygon-based visualization.
+- Losses may be integrated later if a reliable join with geographic units is defined.
+- Criticality may be calculated later from DEC/FEC values and available limits.
 
 ---
 
-## 7. Technical Definition of the Visualization
+## 7. Technical Definition
 
 ### 7.1 Geographic Unit
-The main geographic unit for the first version will be:
 
-- `CONJ` polygons / electrical subsets
+The main geographic unit is:
 
-### 7.2 Main Analytical Inputs
-- `dec_apurado`
-- `fec_apurado`
-- `meta_dec`
-- `meta_fec`
-- `perdas_totais`, when applicable
-- derived criticality classification
+```text
+CONJ
+```
 
-### 7.3 Criticality Basis
-The recommended first-version logic is:
+Representing electrical set polygons.
 
-- calculate DEC status
-- calculate FEC status
-- derive final criticality from the worst condition
-- paint polygons according to the resulting criticality
+### 7.2 Stored Geographic Fields
 
-### 7.4 Percentage Against Target
+Minimum expected fields:
+
+```text
+code
+name
+geometry
+```
+
+### 7.3 Analytical Fields
+
+The `CONJ` structure may contain or reference:
+
+```text
+distribution_indices
+annual_summaries
+```
+
+These support future analysis using DEC, FEC and regulatory limits.
+
+### 7.4 Geospatial Index
+
+The collection must support geospatial access through an index on:
+
+```text
+conj.geometry
+```
+
+### 7.5 Future Criticality Basis
+
+Future criticality calculation may use:
+
 ```text
 PERCENTUAL_DEC = dec_apurado / meta_dec
 PERCENTUAL_FEC = fec_apurado / meta_fec
 ```
 
-### 7.5 Base Classification by Indicator
-```text
-IF percentual <= 0.50 → Compliant
-IF percentual > 0.50 AND percentual <= 1.00 → Warning
-IF percentual > 1.00 → Critical
-```
-
-### 7.6 Final Criticality Rule
-Example of first-version rule:
+And classify polygons as:
 
 ```text
-IF status_dec = "critical" OR status_fec = "critical" → criticality = "high"
-IF status_dec = "warning" OR status_fec = "warning" → criticality = "medium"
-IF status_dec = "compliant" AND status_fec = "compliant" → criticality = "low"
+low
+medium
+high
 ```
 
-### 7.7 Color Strategy
-Suggested visual interpretation:
-
-```text
-low criticality → green
-medium criticality → orange
-high criticality → red
-```
-
-### 7.8 Aggregation Rule
-Each polygon must receive the aggregated value for the selected indicator and period.
-
-Examples:
-```text
-DEC_POLIGONO = AVG(dec_apurado)
-FEC_POLIGONO = AVG(fec_apurado)
-PERDAS_POLIGONO = AVG(perdas_totais)
-```
-
-### 7.9 Recommended MVP Strategy
-For the MVP, the most stable implementation is:
-
-1. load CONJ polygons
-2. join analytical values by subset identifier
-3. calculate DEC/FEC-based criticality
-4. render polygons with the active indicator mode
-5. support interaction through tooltip, side panel and filters
+according to DEC/FEC performance.
 
 ---
 
 ## 8. Technical Assumptions
 
-- the ANEEL dataset has already been processed through ETL
-- the CONJ geographic layer is available and valid
-- DEC and FEC indicators are available by analytical geographic unit
-- the map will be implemented with **Leaflet integrated into React via react-leaflet**
-- public operational data is stored in MongoDB
-- the backend will be exposed via FastAPI
-- the selected period and active batch must be respected consistently
-- the first version must prioritize browser performance and readability
+- The ANEEL/BDGD data is processed by ETL.
+- `CONJ` geometry is available through the GDB ingestion flow.
+- Public analytical data is stored in MongoDB.
+- DEC/FEC indicators can be associated with `CONJ`.
+- Annual summaries can be stored inside or linked to `CONJ`.
+- A future heatmap screen can consume this base through a dedicated geospatial endpoint.
+- The first version prioritizes data readiness over frontend rendering.
 
 ---
 
 ## 9. Processing Logic
 
-1. Read the CONJ geographic layer.
-2. Read the analytical indicators for the active reference batch.
-3. Apply the selected period.
-4. Select the required fields:
-   - subset identifier
-   - geometry
-   - DEC
-   - FEC
-   - DEC target
-   - FEC target
-   - losses, when applicable
-   - network type
-   - batch
-5. Join analytical values to the polygon layer.
-6. Calculate the criticality when the active map mode is `Criticality`.
-7. Build the map payload with geometry, indicator values and classification.
-8. Return the structured data for frontend rendering.
-9. Record:
-   - period
-   - batch
-   - date/time
-   - active indicator mode
+1. Load the `CONJ` geographic layer from the GDB source.
+2. Store each `CONJ` record in MongoDB.
+3. Preserve the polygon geometry.
+4. Create or maintain the geospatial index.
+5. Load or associate DEC/FEC indicators with the corresponding `CONJ`.
+6. Load or associate annual summaries and limits with the corresponding `CONJ`.
+7. Make the geographic and analytical base available for future heatmap APIs.
 
 ---
 
 ## 10. Data Source
 
-The data comes from ANEEL and must be made available after ETL.
+The data comes from ANEEL/BDGD and is made available through ETL.
 
 ### Logical Sources
-- `municipalities` / `CONJ`
+
+- GDB `CONJ` layer
+- `conj` MongoDB collection
 - `distribution_indices`
-- `energy_losses_tariff`, when applicable
-- batch/import metadata
+- `annual_summaries`
 
 ### Minimum Expected Fields
-- geographic subset identifier
-- polygon geometry
-- `dec_apurado`
-- `fec_apurado`
-- `meta_dec`
-- `meta_fec`
-- `perdas_totais`, when applicable
-- `network_type`
-- `lote_importacao`
-- `data_referencia`
+
+- `code`
+- `name`
+- `geometry`
+- DEC/FEC indicators when available
+- annual summaries or limits when available
 
 ---
 
 ## 11. Data Model
 
-### 11.1 Input Analytical Base
-Fields used:
-- `conj_id` or equivalent subset identifier
-- geometry
-- `dec_apurado`
-- `fec_apurado`
-- `meta_dec`
-- `meta_fec`
-- `perdas_totais`
-- `network_type`
-- `lote_importacao`
-- `data_referencia`
+### 11.1 `conj` Collection
 
-### 11.2 Suggested Aggregated Structure
-#### `heatmap_criticality`
-- `id`
-- `data_calculo`
-- `lote_referencia`
-- `periodo_inicio`
-- `periodo_fim`
-- `indicador_ativo`
-- `regra_calculo_versao`
-- `resultado_json`
-- `status_calculo`
+Expected structure includes:
 
-#### `heatmap_criticality_item`
-- `id`
-- `heatmap_id`
-- `conj_id`
-- `dec_apurado`
-- `fec_apurado`
-- `perdas_totais`
-- `criticality`
+- `code`
+- `name`
 - `geometry`
-- `network_type`
+- `distribution_indices`
+- `annual_summaries`
+
+### 11.2 Future Heatmap Payload
+
+A future endpoint may return:
+
+- polygon geometry
+- subset identifier
+- subset name
+- DEC
+- FEC
+- limits
+- criticality
+- active indicator
+- period context
 
 ---
 
 ## 12. Endpoints
 
-### 12.1 GET `/analytics/heatmap`
-Returns the geographic analytical layer for the selected context.
+### Current Version
 
-#### Expected Response
-- polygon geometry
-- subset identifier
-- DEC
-- FEC
-- losses, when applicable
-- criticality
-- active indicator mode
-- applied period
-- reference batch
+This version does not require a dedicated heatmap endpoint.
 
-### 12.2 GET `/analytics/heatmap/summary`
-Returns summarized values for legend, cards or support information.
+The priority is to ensure that the geographic and analytical data foundation exists in MongoDB.
 
-#### Expected Response
-- total polygons
-- distribution by criticality
-- active indicator
-- period
-- batch
+### Future Endpoints
 
-### 12.3 POST `/analytics/heatmap/recalculate`
-Recalculates the heatmap analytical layer for the informed batch and period, when needed.
+Future versions may include:
+
+```text
+GET /analytics/heatmap
+GET /analytics/heatmap/summary
+POST /analytics/heatmap/recalculate
+```
 
 ---
 
 ## 13. Screen Structure
 
-### 13.1 Route
-- `/heatmap`
+### Current Version
 
-### 13.2 Access
-- all authenticated profiles
+No dedicated heatmap screen is required in this version.
 
-### 13.3 Main Components
-- indicator tabs:
-  - DEC
-  - FEC
-  - Losses
-  - Criticality
-- interactive heatmap
-- criticality legend
+### Future Route
+
+```text
+/heatmap
+```
+
+### Future Components
+
+- interactive polygon map
+- DEC/FEC/Criticality controls
+- legend
 - hover tooltip
-- side panel with selected subset details
-- scrollable side list of all subsets/regions
-- advanced filters button
-- export button
-- zoom controls
-
-### 13.4 Hover Tooltip
-The tooltip must show, at minimum:
-- subset/state/region name
-- DEC
-- FEC
-- criticality level
-
-### 13.5 Side Panel — Selected Area
-The side panel must show:
-- selected subset/region name
-- region
-- criticality
-- DEC
-- FEC
-- optional losses
-- `View Details` button
-
-### 13.6 Auxiliary List
-A scrollable side list must display all subsets/regions with at least one summarized analytical indicator.
-
-### 13.7 Expected Behavior
-- the map must load with the default `Criticality` mode
-- switching tabs must update the displayed indicator
-- hovering must show quick tooltip information
-- clicking must open the side detail panel
-- `View Details` must allow deeper analysis in future expansions
-- advanced filters must refine the visualization
-- export must respect the current state of the map
-- zoom controls must allow geographic navigation
+- selected polygon detail panel
+- filters
+- search
+- export
 
 ---
 
 ## 14. Filters
 
-The system must allow:
+The first version does not require frontend filters for the heatmap.
 
-- `7 days`
-- `30 days`
-- `90 days`
-- `1 year`
-- `custom`
+Future versions may include:
 
-Additional filters:
-- indicator:
-  - DEC
-  - FEC
-  - Losses
-  - Criticality
-- network type
-- utility, when applicable
+- period
+- DEC
+- FEC
+- criticality
+- utility
+- network type, if available
+- region or subset identifier
 
 ---
 
-## 15. Search Field
+## 15. Acceptance Criteria
 
-When applicable, the system may allow search by:
+### Supported in This Version
 
-- subset identifier
-- region name
-- utility name
+- The system must store `CONJ` records in MongoDB.
+- The system must preserve `CONJ` polygon geometry.
+- The system must maintain a geospatial index on `conj.geometry`.
+- The ETL must load `CONJ` geometry from the GDB source.
+- The system must associate DEC/FEC indicators with `CONJ` records when available.
+- The system must associate annual summaries or limits with `CONJ` records when available.
+- The system must keep geospatial analytical data in MongoDB.
+- The system must keep sensitive user data outside the geospatial analytical layer.
 
-The search must:
-- highlight or filter the relevant geographic unit
-- integrate with the current analytical filters
+### Required for Full Heatmap Visualization
 
----
-
-## 16. Presentation Format
-
-- polygon-based geographic visualization
-- color-coded criticality display
-- interactive tooltip with summarized analytical data
-- side panel with details of the selected unit
-- scrollable list of all units
-- legend explaining the active color scale
-- support for analytical switching between DEC, FEC, Losses and Criticality
-
----
-
-## 17. Acceptance Criteria
-
-- The system must render the map using aggregated CONJ polygons.
-- The first version must not use low-voltage street-level mesh as the primary visual layer.
-- The system must support tabs for DEC, FEC, Losses and Criticality.
-- The system must calculate and display criticality based on DEC and FEC.
-- The system must show tooltip information on hover.
-- The system must open a side detail panel on click.
-- The system must support export of the current visualization.
-- The map must respect the selected period.
-- The map must support filtering by network type.
-- The system must return a consistent geospatial payload for the frontend.
-- The visualization must remain usable and readable in the browser.
-- The system must record the batch and load context used in the visualization.
-- The first version must not use predictive models for map rendering.
+- The system must expose a heatmap API payload.
+- The system must render a frontend map screen.
+- The system must color polygons by selected indicator or criticality.
+- The system must calculate criticality from DEC/FEC and limits.
+- The system must support tooltip or detail view for selected polygons.
+- The system must respect selected period filters.
+- The system must define whether losses are included in the map MVP.
 
 ---
 
-## 18. Consolidated Client Decisions
+## 16. Out of Scope for This Version
 
-- the geographic visualization is necessary
-- the map must help identify critical regions for commercial outreach
-- the first version should use aggregated polygons instead of low-voltage street mesh
-- DEC/FEC against their limits will be the main analytical basis
-- criticality may be incorporated as the main visual mode
-
----
-
-## 19. Future Evolution
-
-- integration with analytical criticality ranking
-- more detailed geographic drill-down
-- additional network layers
-- commercial overlays with TAM/SAM
+- interactive `/heatmap` page
+- Leaflet/react-leaflet installation
+- polygon rendering in the frontend
+- tabs for DEC, FEC, Losses and Criticality
+- losses integration with `CONJ`
+- formal criticality calculation
+- tooltip
+- side panel
+- export
+- advanced filters
+- map-specific batch/load traceability
 - predictive heatmap
-- hybrid polygon + network visualization
-- richer navigation between geographic levels
+- low-voltage street-level rendering
 
 ---
 
-## 20. Final Technical Notes
+## 17. Future Evolution
 
-This story represents a **geographic analytical layer for prioritization**, based on DEC/FEC and criticality, using polygon aggregation to ensure performance and readability.
+Future versions may include:
 
-The UI documentation helped define the expected interactions and components, while the implementation decision remains aligned with the project’s analytical model by using **CONJ polygons** instead of state-only or street-level rendering.
+- `/heatmap` frontend route
+- React map rendering library integration
+- `/analytics/heatmap` endpoint
+- `/analytics/heatmap/summary` endpoint
+- polygon coloring by DEC
+- polygon coloring by FEC
+- polygon coloring by criticality
+- DEC/FEC versus limit calculation
+- losses mode, if join is defined
+- tooltip on hover
+- detail panel on click
+- legend
+- search by `CONJ`, region or utility
+- period filters
+- network type filters, if available
+- export of current visualization
+- integration with criticality ranking
+- TAM/SAM commercial overlays
 
 ---
 
-## 21. Known Technical Risks
+## 18. Final Technical Notes
 
-- mismatch between polygon layer and analytical identifiers may break joins
-- inconsistent target values may affect criticality coloring
-- overly complex filters may reduce map clarity
-- future demand for finer geographic detail may require structural rework
+This story defines the geospatial foundation for the future analytical heatmap.
+
+The current implementation establishes the required data layer by storing `CONJ` polygons, geospatial indexes and associated DEC/FEC analytical information in MongoDB. The next implementation layer is to expose this data through a heatmap API and render it in an interactive frontend map.
 
 ---
 
-## 22. Artifact References
+## 19. Known Technical Risks
+
+- incomplete or invalid polygon geometry may affect map rendering
+- inconsistent identifiers may break joins between `CONJ` and indicators
+- criticality cannot be displayed until DEC/FEC limits are consistently available
+- losses may require a separate join strategy before being mapped
+- adding map rendering without simplifying payload size may affect browser performance
+
+---
+
+## 20. Artifact References
 
 | Artifact | Type | Description | Link | Status |
 |---|---|---|---|---|
-| Heatmap Screen | UI | Interactive geographic visualization with tabs, tooltip, side panel and export | [UI-DESIGN.md#4-heatmap](https://github.com/FatecNeoHorizon/API_6S/blob/main/docs/UI-DESIGN.md#4-heatmap) | Validated reference |
-| CONJ Polygon Layer | Data Layer | Geographic polygon base used for aggregation | N/A | In definition |
-| Heatmap Analytical Layer | Functionality | Aggregated criticality visualization by subset | N/A | In definition |
+| Heatmap Screen | UI | Future interactive geographic visualization with tabs, tooltip, side panel and export | [UI-DESIGN.md#4-heatmap](https://github.com/FatecNeoHorizon/API_6S/blob/main/docs/UI-DESIGN.md#4-heatmap) | Validated reference |
+| CONJ Polygon Layer | Data Layer | Geographic polygon base used for future heatmap aggregation | N/A | Existing foundation |
+| Heatmap Analytical Layer | Functionality | Future aggregated criticality visualization by subset | N/A | Future evolution |
