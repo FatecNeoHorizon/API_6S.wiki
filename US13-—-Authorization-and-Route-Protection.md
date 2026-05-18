@@ -397,3 +397,40 @@ The implementation already relies on authenticated user context, profile-aware f
 | Protected Routes | Frontend / Architecture | Route-level access restrictions by profile | N/A | Existing foundation |
 | Authorization Guards | Backend | Current-user and administrator guards for protected endpoints | N/A | Existing foundation |
 | User Profiles Definition | Functional Model | Initial role definitions and access matrix | N/A | In definition |
+
+
+
+
+| Recurso / Funcionalidade | ADMIN | MANAGER | ANALYST |
+|---|---:|---:|---:|
+| Login, logout e recuperação de senha | Sim | Sim | Sim |
+| Primeiro acesso e aceite dos próprios termos | Sim | Sim | Sim |
+| Dashboard de indicadores | Sim | Sim | Sim |
+| Indicadores DEC/FEC e perdas | Sim | Sim | Sim |
+| TAM/SAM e análises comerciais | Sim | Sim | Sim |
+| Heatmap / visualização geográfica | Sim | Sim | Sim |
+| Estrutura das redes | Sim | Sim | Sim |
+| Consulta de dados analíticos | Sim | Sim | Sim |
+| Upload de arquivos ANEEL/BDGD | Sim | Sim | Sim |
+| Gestão de usuários | Sim | Sim | Não |
+| Criar usuários | Sim | Sim | Não |
+| Editar usuários | Sim | Sim | Não |
+| Ativar/inativar usuários | Sim | Sim | Não |
+| Listar usuários | Sim | SIm | Não |
+| Gestão de perfis | Sim | Sim | Não |
+| Gestão de termos e políticas | Sim | Sim | Não |
+| Criar versões de termos | Sim | Sim | Não |
+| Criar/editar cláusulas de termos | Sim | SIm | Não |
+| Consultar administração de termos | Sim | Sim | Não |
+| Histórico de aceite de termos dos usuários | Sim | Não | Não |
+| Dados LGPD sensíveis / consentimentos | Sim | Não | Não |
+| Alterar os próprios dados de perfil | Sim | Sim | Sim |
+| Acessar recursos administrativos sensíveis | Sim | Não | Não |
+
+Resumo dos perfis:
+
+| Perfil | Regra geral |
+|---|---|
+| ADMIN | Dono/admin Horizon. Pode tudo, incluindo LGPD, usuários, termos, uploads e áreas analíticas. |
+| MANAGER | Administrador Tecsys. Pode operar o sistema e fazer upload/análises, mas não acessa usuários, termos ou rotas LGPD. |
+| ANALYST | Operacional/visualizador. Acessa dashboards, heatmap, estrutura de redes e próprios dados, sem gestão administrativa nem upload. 
